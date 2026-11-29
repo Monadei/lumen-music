@@ -3053,7 +3053,7 @@
   }
 
   function catalogSourceTimeout(source) {
-    return { soundcloud: 9000, audius: 8000, archive: 9000, youtube: 12000 }[source] || 10000;
+    return { soundcloud: 15000, audius: 10000, archive: 12000, youtube: 15000 }[source] || 15000;
   }
 
   function rebuildCatalogGroups() {
@@ -3095,7 +3095,7 @@
     updateCatalogLiveNote();
     renderCatalog();
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 20000);
+    const timer = window.setTimeout(() => controller.abort(), 30000);
     let failures = 0;
 
     const commit = () => {
@@ -4376,9 +4376,14 @@
 
   function proxyEntries(url) {
     const encoded = encodeURIComponent(url);
-    const entries = [];
     const native = nativeProxyBase();
-    if (native && needsNativeProxy(url)) entries.push({ id: "native", url: `${native}${encoded}` });
+    if (native && needsNativeProxy(url)) {
+      // The packaged app has its own loopback proxy. Do not race it against
+      // dead public proxies or the dev-only port: on a phone that made search
+      // report only Internet Archive results.
+      return [{ id: "native", url: `${native}${encoded}` }];
+    }
+    const entries = [];
     // A local dev proxy only exists while developing in a browser; it is
     // harmless in a packaged build because the request simply fails fast.
     if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
@@ -4514,7 +4519,7 @@
   async function searchSoundCloudOnline(query, limit = CATALOG_PAGE_SIZE) {
     const endpoint = `https://api-v2.soundcloud.com/search/tracks?q=${encodeURIComponent(query)}&client_id=${SOUNDCLOUD_CLIENT_ID}&limit=${Math.min(Math.max(limit, 25), CATALOG_MAX_LIMIT)}&linked_partitioning=1`;
     const data = await fetchProxied(endpoint, {
-      timeout: 14000,
+      timeout: 20000,
       parse: (text) => {
         try {
           return JSON.parse(text);
@@ -4994,7 +4999,6 @@
       if (!media.segments.length) throw new Error("hls-empty");
       const response = await fetch(mediaProxyUrl(media.segments[0]), {
         signal: controller.signal,
-        headers: { Range: "bytes=0-4095" },
       });
       if (!response.ok) throw new Error(`soundcloud-cdn-${response.status}`);
       await response.arrayBuffer();
