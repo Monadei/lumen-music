@@ -1,21 +1,24 @@
 # Lumen 1.6.0 — музыкальный плеер для Android и Windows
 
+[![GitHub release](https://img.shields.io/github/v/release/Monadei/lumen-music)](https://github.com/Monadei/lumen-music/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-1f1f1f)](https://github.com/Monadei/lumen-music)
+
 Lumen — личный плеер с характером Spotify: чёрный интерфейс, тёплый янтарный
 акцент, виниловая сцена, Material Design 3. Один поиск ищет сразу в нескольких
 источниках, аудиокниги живут на отдельном экране, а музыка продолжает играть,
 когда экран телефона выключен.
 
-## Готовые сборки
+## Скачать
 
-Все файлы лежат в `dist`:
+Готовые сборки лежат в [GitHub Releases](https://github.com/Monadei/lumen-music/releases/tag/v1.6.0):
 
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| `Lumen-1.6.0-Setup.exe` | установщик для Windows | 9,0 МБ | `725c18fcaef4ff81e6a660ef30423a02fd928f7522c9f89da405e2b2f2126bb8` |
-| `Lumen-1.6.0-portable.zip` | портативная версия для Windows | 6,4 МБ | `eb59af5072e79a692e9b20f63ed329b37e920e916beb7ed4606d45ab1b0fbc4e` |
-| `Lumen-1.6.0.apk` | приложение для Android | 6,9 МБ | `a4a672472ed83c390180b574ef486db43c39386ebc84f71f3f36adc5433f815e` |
+| [Lumen-1.6.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.6.0/Lumen-1.6.0-Setup.exe) | установщик для Windows | 9,0 МБ | `725c18fcaef4ff81e6a660ef30423a02fd928f7522c9f89da405e2b2f2126bb8` |
+| [Lumen-1.6.0-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.6.0/Lumen-1.6.0-portable.zip) | портативная версия для Windows | 6,4 МБ | `eb59af5072e79a692e9b20f63ed329b37e920e916beb7ed4606d45ab1b0fbc4e` |
+| [Lumen-1.6.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.6.0/Lumen-1.6.0.apk) | приложение для Android | 6,9 МБ | `a4a672472ed83c390180b574ef486db43c39386ebc84f71f3f36adc5433f815e` |
 
-Контрольные суммы — в `dist/SHA256.txt`, краткая инструкция — в `dist/README.txt`.
+Контрольные суммы — в [SHA256.txt](https://github.com/Monadei/lumen-music/releases/download/v1.6.0/SHA256.txt), краткая инструкция — в `dist/README.txt`.
 
 ## Что нового в 1.6.0
 
