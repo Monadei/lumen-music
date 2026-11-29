@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumen</string>
+    <string name="playback_channel">Воспроизведение</string>
+    <string name="playback_channel_desc">Lumen продолжает играть музыку при выключенном экране</string>
+</resources>

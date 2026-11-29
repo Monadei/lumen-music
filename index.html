@@ -1,0 +1,1349 @@
+﻿<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Lumen — личный музыкальный плеер в стиле Material Design · Pixel: своя фонотека, онлайн-каталог, избранное и офлайн-прослушивание.">
+  <title>Lumen — музыка, которая светится</title>
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/material-symbols-rounded.woff2?v=20261129.8" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css?v=20261129.14">
+  <link rel="stylesheet" href="css/app.css?v=20261129.14">
+  <link rel="stylesheet" href="css/player.css?v=20261129.14">
+  <link rel="stylesheet" href="css/desktop.css?v=20261129.14">
+  <link rel="stylesheet" href="css/appearance.css?v=20261129.14">
+  <link rel="stylesheet" href="css/features.css?v=20261129.14">
+  <link rel="stylesheet" href="css/m3.css?v=20261129.14">
+  <link rel="stylesheet" href="css/spotify.css?v=20261129.14">
+  <link rel="stylesheet" href="css/lumen16.css?v=20261129.14">
+  <link rel="stylesheet" href="css/spotify2.css?v=20261129.14">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-lumen" viewBox="0 0 40 40">
+      <path d="M20 2.9c1.8 10 5.3 13.5 15.3 15.3-10 1.8-13.5 5.3-15.3 15.3-1.8-10-5.3-13.5-15.3-15.3C14.7 16.4 18.2 12.9 20 2.9Z" fill="currentColor"/>
+      <circle cx="32.6" cy="7.2" r="3.1" fill="currentColor" opacity=".5"/>
+    </symbol>
+    <symbol id="i-logo-wave" viewBox="0 0 40 40">
+      <path d="M4.5 22.5c4.4-9 8.6-9 13 0s8.6 9 13 0 5-8 5-8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="7.5" cy="11" r="2.1" fill="currentColor" opacity=".5"/>
+    </symbol>
+    <symbol id="i-logo-disc" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="16.4" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <circle cx="20" cy="20" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".55"/>
+      <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+      <path d="M20 4.2a15.8 15.8 0 0 1 9.6 3.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+    <symbol id="i-logo-moon" viewBox="0 0 40 40">
+      <path d="M27.7 5.8a14.6 14.6 0 1 0 7.1 25.4 15.4 15.4 0 0 1-7.1-25.4Z" fill="currentColor"/>
+      <circle cx="31.2" cy="9.4" r="2" fill="currentColor" opacity=".55"/>
+    </symbol>
+    <symbol id="i-logo-flower" viewBox="0 0 40 40">
+      <path d="M20 3.6c4.2 0 7.6 4.9 7.6 10.9S24.2 25.4 20 25.4s-7.6-4.9-7.6-10.9S15.8 3.6 20 3.6Z" fill="currentColor" opacity=".9"/>
+      <path d="M20 36.4c-4.2 0-7.6-4.9-7.6-10.9s3.4-10.9 7.6-10.9 7.6 4.9 7.6 10.9-3.4 10.9-7.6 10.9Z" fill="currentColor" opacity=".55"/>
+      <path d="M3.6 20c0-4.2 4.9-7.6 10.9-7.6s10.9 3.4 10.9 7.6-4.9 7.6-10.9 7.6S3.6 24.2 3.6 20Z" fill="currentColor" opacity=".7"/>
+      <circle cx="20" cy="20" r="3.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-logo-orbit" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="5.6" fill="currentColor"/>
+      <ellipse cx="20" cy="20" rx="16.5" ry="7.6" fill="none" stroke="currentColor" stroke-width="2.2" transform="rotate(-28 20 20)" opacity=".8"/>
+      <circle cx="33.2" cy="11.7" r="2.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-logo-heart" viewBox="0 0 40 40">
+      <path d="M20 34.2S4.6 25.1 4.6 14.6A8.2 8.2 0 0 1 20 10a8.2 8.2 0 0 1 15.4 4.6C35.4 25.1 20 34.2 20 34.2Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-logo-equalizer" viewBox="0 0 40 40">
+      <rect x="5" y="17" width="5" height="15" rx="2.5" fill="currentColor" opacity=".55"/>
+      <rect x="13.5" y="8" width="5" height="24" rx="2.5" fill="currentColor"/>
+      <rect x="22" y="13" width="5" height="19" rx="2.5" fill="currentColor" opacity=".8"/>
+      <rect x="30.5" y="4" width="5" height="28" rx="2.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-logo-star" viewBox="0 0 40 40">
+      <path d="m20 3.8 4.7 10.4 11.3 1.3-8.4 7.7 2.3 11.2L20 29l-9.9 5.4 2.3-11.2L4 15.5l11.3-1.3L20 3.8Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-logo-prism" viewBox="0 0 40 40">
+      <path d="M20 4.2 36.2 34H3.8L20 4.2Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M20 4.2v29.8M3.8 34l10.7-14.6M36.2 34 25.5 19.4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/>
+    </symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.6 8.7a13 13 0 0 1 16.8 0M6.8 12a8.5 8.5 0 0 1 10.4 0M10 15.3a4 4 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 26 14"><rect x="1" y="1.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><rect x="3" y="3.5" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M23 5v4c1.2-.3 1.7-1 1.7-2S24.2 5.3 23 5Z" fill="currentColor" opacity=".55"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 20 14"><rect x="1" y="9" width="2.5" height="4" rx="1" fill="currentColor"/><rect x="5.2" y="6.5" width="2.5" height="6.5" rx="1" fill="currentColor"/><rect x="9.4" y="3.5" width="2.5" height="9.5" rx="1" fill="currentColor"/><rect x="13.6" y="1" width="2.5" height="12" rx="1" fill="currentColor"/></symbol>
+  </svg>
+
+  <div class="site">
+    <aside class="intro" aria-label="О прототипе Lumen">
+      <div class="brand">
+        <span class="brand__mark"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
+        <span class="brand__word">Lumen</span>
+        <span class="brand__divider"></span>
+        <span class="brand__sub">light player</span>
+      </div>
+
+      <div class="intro__copy">
+        <div class="eyebrow"><span class="eyebrow__dot"></span>MATERIAL DESIGN 3 · ANDROID · WINDOWS</div>
+        <h1>Музыка, которая<br><em>светится.</em></h1>
+        <p class="lead">Lumen — минималистичный плеер в стиле Material Design 3. Собери фонотеку из MP3, FLAC, M4A и WAV, слушай полные треки из открытого каталога и сохраняй их офлайн. Один аккаунт, приложения для Android и Windows.</p>
+        <div class="palette-strip" aria-hidden="true">
+          <span style="background: var(--md-primary)"></span>
+          <span style="background: var(--md-primary-container)"></span>
+          <span style="background: var(--md-secondary-container)"></span>
+          <span style="background: var(--md-tertiary)"></span>
+          <span style="background: var(--md-surface-container-highest)"></span>
+          <i>Material Design 3</i>
+        </div>
+      </div>
+
+      <section class="scenario" aria-labelledby="scenario-title">
+        <h2 id="scenario-title">Как это работает</h2>
+        <ol class="steps">
+          <li><span class="step__num">01</span><div><strong>Добавь музыку</strong><p>Свои файлы или полные треки из открытого каталога.</p></div></li>
+          <li><span class="step__num">02</span><div><strong>Собери настроение</strong><p>Lumen Radio, избранное, очередь и поиск по всей фонотеке.</p></div></li>
+          <li><span class="step__num">03</span><div><strong>Слушай офлайн</strong><p>Всё хранится на устройстве. Без облака и аккаунта.</p></div></li>
+        </ol>
+      </section>
+
+      <div class="intro__actions">
+        <button class="btn btn--primary" id="intro-add" type="button">
+          <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
+          Добавить музыку
+        </button>
+        <button class="btn btn--tonal" id="intro-demo" type="button">
+          <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+          Послушать демо
+        </button>
+      </div>
+
+      <div class="intro__foot">
+        <span class="live-dot"></span>
+        <p>Lumen для Android и Windows. Файлы не покидают устройство, аккаунт и фонотека остаются локальными.</p>
+      </div>
+    </aside>
+
+    <section class="stage" aria-label="Интерактивный прототип приложения Lumen">
+      <div class="stage__halo" aria-hidden="true"></div>
+      <div class="stage__palette" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="phone">
+        <span class="phone__button phone__button--power" aria-hidden="true"></span>
+        <span class="phone__button phone__button--vol1" aria-hidden="true"></span>
+        <span class="phone__button phone__button--vol2" aria-hidden="true"></span>
+        <div class="phone__screen">
+          <header class="statusbar" aria-hidden="true">
+            <span class="statusbar__time" id="status-time">21:40</span>
+            <span class="statusbar__island"></span>
+            <span class="statusbar__icons">
+              <svg class="icon icon--signal"><use href="#i-signal"/></svg>
+              <svg class="icon icon--wifi"><use href="#i-wifi"/></svg>
+              <svg class="icon icon--battery"><use href="#i-battery"/></svg>
+            </span>
+          </header>
+
+          <div class="app" id="app">
+            <main class="app-main">
+              <header class="desktop-bar" id="desktop-bar">
+                <div class="desktop-bar__nav">
+                  <button class="desktop-bar__round desktop-bar__round--home" id="desktop-home" type="button" aria-label="Главная">
+                    <span class="material-symbols-rounded" aria-hidden="true">home</span>
+                  </button>
+                  <button class="desktop-bar__round desktop-bar__round--back" id="desktop-back" type="button" aria-label="Назад">
+                    <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                  </button>
+                  <button class="desktop-bar__round" id="desktop-forward" type="button" aria-label="Вперёд" disabled>
+                    <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
+                <form class="desktop-search" id="desktop-search-form" role="search">
+                  <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                  <input id="desktop-search" type="search" autocomplete="off" placeholder="Что хочешь включить?" aria-label="Поиск треков и артистов">
+                </form>
+                <div class="desktop-bar__actions">
+                  <button class="desktop-bar__round" id="desktop-settings" type="button" aria-label="Настройки">
+                    <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+                  </button>
+                  <button class="desktop-avatar" id="desktop-profile" type="button" aria-label="Профиль">
+                    <span class="material-symbols-rounded" id="desktop-profile-icon" aria-hidden="true">person</span>
+                    <img id="desktop-avatar" alt="" hidden>
+                  </button>
+                </div>
+              </header>
+              <section class="screen is-active" data-screen="home" aria-label="Главная">
+                <div class="screen-scroll" id="home-scroll">
+                  <header class="app-head">
+                    <button class="head-avatar" id="home-profile" type="button" aria-label="Профиль">
+                      <span class="material-symbols-rounded" id="home-profile-icon" aria-hidden="true">person</span>
+                      <img id="home-avatar" alt="" hidden>
+                    </button>
+                    <div class="head-actions">
+                      <button class="icon-btn icon-btn--ghost" id="home-search" type="button" aria-label="Поиск">
+                        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                      </button>
+                      <button class="icon-btn icon-btn--ghost" id="home-settings" type="button" aria-label="Настройки">
+                        <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+                      </button>
+                    </div>
+                  </header>
+
+                  <div class="home-hello">
+                    <h1 id="greeting">Добрый вечер</h1>
+                  </div>
+
+                  <div class="chip-row home-chips" id="home-chips" role="group" aria-label="Что показать на главной">
+                    <button class="chip is-active" type="button" data-home-filter="all">Все</button>
+                    <button class="chip" type="button" data-home-filter="music">Музыка</button>
+                    <button class="chip" type="button" data-home-filter="playlists">Плейлисты</button>
+                    <button class="chip" type="button" data-home-filter="books">Аудиокниги</button>
+                  </div>
+
+                  <section class="home-quick" id="home-quick" aria-label="Быстрый доступ"></section>
+
+                  <section class="radio-card" aria-labelledby="radio-title">
+                    <span class="radio-card__aurora" aria-hidden="true"></span>
+                    <div class="radio-card__head">
+                      <div class="radio-card__title">
+                        <span class="radio-card__signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                        <div>
+                          <span class="section-kicker">LUMEN RADIO</span>
+                          <strong id="radio-title">Волна настроения</strong>
+                        </div>
+                      </div>
+                      <button class="radio-card__play" id="radio-surprise" type="button" aria-label="Включить случайную волну">
+                        <span class="material-symbols-rounded" aria-hidden="true">shuffle</span>
+                      </button>
+                    </div>
+                    <p>Полные треки из SoundCloud и Internet Archive. Выбери настроение — и музыка польётся без остановки.</p>
+                    <div class="radio-moods" role="group" aria-label="Настроение волны">
+                      <button class="radio-mood" type="button" data-radio-mood="lo-fi" data-radio-label="Lo-Fi">Lo-Fi</button>
+                      <button class="radio-mood" type="button" data-radio-mood="house" data-radio-label="House">House</button>
+                      <button class="radio-mood" type="button" data-radio-mood="hip-hop" data-radio-label="Hip-Hop">Hip-Hop</button>
+                      <button class="radio-mood" type="button" data-radio-mood="ambient" data-radio-label="Ambient">Ambient</button>
+                      <button class="radio-mood" type="button" data-radio-mood="phonk" data-radio-label="Phonk">Phonk</button>
+                    </div>
+                    <button class="radio-card__jam" id="radio-jam" type="button">
+                      <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+                      <span>Совместное радио</span>
+                    </button>
+                  </section>
+
+                  <div id="home-content">
+                    <section class="section" id="history-section">
+                      <div class="section-head">
+                        <h2>Недавно прослушано</h2>
+                        <button class="text-btn" type="button" data-goto="library">Показать все <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+                      </div>
+                      <div class="album-rail" id="history-rail"></div>
+                    </section>
+
+                    <section class="section" id="home-playlists-section">
+                      <div class="section-head">
+                        <h2>Твои плейлисты</h2>
+                        <button class="text-btn" type="button" data-goto="library">Показать все <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+                      </div>
+                      <div class="playlist-rail" id="home-playlist-rail"></div>
+                    </section>
+
+                    <section class="section" id="recent-section">
+                      <div class="section-head">
+                        <div><span class="section-kicker">ФОНОТЕКА</span><h2>Недавно добавлено</h2></div>
+                        <button class="text-btn" type="button" data-goto="library">Вся музыка <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+                      </div>
+                      <div class="album-rail" id="recent-rail"></div>
+                    </section>
+                  </div>
+
+                  <div class="empty-state empty-state--home" id="home-empty" hidden>
+                    <div class="empty-state__art"><span class="material-symbols-rounded">library_music</span></div>
+                    <strong>Здесь будет только твоя музыка</strong>
+                    <p>Добавь MP3, FLAC, M4A, WAV или OGG — файлы останутся на устройстве и будут доступны без сети.</p>
+                    <button class="btn btn--primary" id="home-empty-add" type="button"><span class="material-symbols-rounded" aria-hidden="true">add</span>Добавить файлы</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="library" aria-label="Моя медиатека">
+                <div class="screen-scroll" id="library-scroll">
+                  <header class="screen-heading library-heading">
+                    <div class="library-heading__row">
+                      <button class="head-avatar" id="library-profile" type="button" aria-label="Профиль">
+                        <span class="material-symbols-rounded" id="library-profile-icon" aria-hidden="true">person</span>
+                        <img id="library-avatar" alt="" hidden>
+                      </button>
+                      <h1>Моя медиатека</h1>
+                      <div class="library-heading__actions">
+                        <button class="icon-btn icon-btn--ghost" id="library-search-icon" type="button" aria-label="Поиск в медиатеке">
+                          <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                        </button>
+                        <button class="icon-btn icon-btn--ghost" id="library-add" type="button" aria-label="Добавить музыку">
+                          <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                        </button>
+                      </div>
+                    </div>
+                    <p id="library-summary">Пока пусто</p>
+                  </header>
+
+                  <section class="playlist-section" aria-labelledby="playlists-title" hidden>
+                    <div class="section-head section-head--compact">
+                      <div><span class="section-kicker">ПОДБОРКИ</span><h2 id="playlists-title">Плейлисты</h2></div>
+                      <button class="mini-btn" id="playlist-create" type="button">
+                        <span class="material-symbols-rounded" aria-hidden="true">add</span>Создать
+                      </button>
+                    </div>
+                    <div class="playlist-rail" id="playlist-rail"></div>
+                  </section>
+
+                  <form class="search-field" id="library-search-form" role="search">
+                    <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                    <input id="library-search" type="search" autocomplete="off" placeholder="Поиск в медиатеке" aria-label="Поиск в своей фонотеке">
+                    <button class="search-field__clear" id="library-search-clear" type="button" aria-label="Очистить поиск"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+                  </form>
+
+                  <div class="chip-row library-filters" id="library-filters" role="group" aria-label="Фильтр медиатеки">
+                    <button class="chip is-selected" type="button" data-filter="all">Все</button>
+                    <button class="chip" type="button" data-filter="playlists">Плейлисты</button>
+                    <button class="chip" type="button" data-filter="albums">Альбомы</button>
+                    <button class="chip" type="button" data-filter="artists">Исполнители</button>
+                    <button class="chip" type="button" data-filter="downloaded">Скачанные</button>
+                  </div>
+
+                  <div class="list-toolbar">
+                    <span id="library-count">0 треков</span>
+                    <div class="list-toolbar__actions">
+                      <button class="mini-btn" id="library-sort" type="button"><span class="material-symbols-rounded" aria-hidden="true">sort</span><span id="library-sort-label">Недавние</span></button>
+                    </div>
+                  </div>
+
+                  <div class="library-list" id="library-list"></div>
+
+                  <div class="empty-state" id="library-empty" hidden>
+                    <div class="empty-state__art"><span class="material-symbols-rounded" id="library-empty-icon">music_note</span></div>
+                    <strong id="library-empty-title">Ничего не нашлось</strong>
+                    <p id="library-empty-text">Попробуй другой запрос или измени фильтр.</p>
+                    <button class="btn btn--tonal" id="library-empty-action" type="button">Сбросить поиск</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="catalog" aria-label="Поиск">
+                <div class="screen-scroll" id="catalog-scroll">
+                  <header class="screen-heading">
+                    <span class="screen-kicker">ОДИН ПОИСК · ВСЕ ИСТОЧНИКИ</span>
+                    <div class="screen-heading__row">
+                      <h1>Поиск</h1>
+                      <span class="heading-icon heading-icon--primary"><span class="material-symbols-rounded" aria-hidden="true">travel_explore</span></span>
+                    </div>
+                    <p id="catalog-source-hint">Один запрос по SoundCloud, YouTube Music и Internet Archive</p>
+                  </header>
+
+                  <form class="search-field search-field--hero" id="catalog-search-form" role="search">
+                    <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                    <input id="catalog-search" type="search" autocomplete="off" placeholder="Трек, артист или настроение" aria-label="Поиск музыки во всех источниках">
+                    <button class="search-field__clear" id="catalog-search-clear" type="button" aria-label="Очистить поиск"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+                  </form>
+
+                  <div class="list-toolbar">
+                    <span id="catalog-title">Единый поиск</span>
+                    <span id="catalog-count"></span>
+                  </div>
+
+                  <div class="catalog-list" id="catalog-list"></div>
+                  <div class="catalog-more" id="catalog-more-wrap" hidden>
+                    <button class="btn btn--tonal" type="button" id="catalog-more">Показать ещё 50</button>
+                  </div>
+                  <div class="catalog-state" id="catalog-state" hidden></div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="books" aria-label="Аудиокниги">
+                <div class="screen-scroll" id="books-scroll">
+                  <header class="screen-heading">
+                    <span class="screen-kicker">LIBRIVOX · СЛУШАЙ КНИГИ</span>
+                    <div class="screen-heading__row">
+                      <h1>Аудиокниги</h1>
+                      <span class="heading-icon heading-icon--tertiary"><span class="material-symbols-rounded" aria-hidden="true">auto_stories</span></span>
+                    </div>
+                    <p id="books-summary">Аудиокниги в общественном достоянии · полные версии</p>
+                  </header>
+
+                  <form class="search-field search-field--hero" id="books-search-form" role="search">
+                    <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                    <input id="books-search" type="search" autocomplete="off" placeholder="Название книги или автор" aria-label="Поиск аудиокниг">
+                    <button class="search-field__clear" id="books-search-clear" type="button" aria-label="Очистить поиск"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+                  </form>
+
+                  <div class="chip-row" id="books-quick" role="group" aria-label="Быстрый поиск книг">
+                    <button class="chip" type="button" data-books-query="Sherlock Holmes">Шерлок Холмс</button>
+                    <button class="chip" type="button" data-books-query="Pride and Prejudice">Гордость и предубеждение</button>
+                    <button class="chip" type="button" data-books-query="Dracula">Дракула</button>
+                    <button class="chip" type="button" data-books-query="Alice in Wonderland">Алиса в Стране чудес</button>
+                    <button class="chip" type="button" data-books-query="Frankenstein">Франкенштейн</button>
+                    <button class="chip" type="button" data-books-query="Mark Twain">Марк Твен</button>
+                  </div>
+
+                  <div class="list-toolbar">
+                    <span id="books-title">Популярное на LibriVox</span>
+                    <span id="books-count"></span>
+                  </div>
+
+                  <div class="catalog-list" id="books-list"></div>
+                  <div class="catalog-state" id="books-state" hidden></div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="auth" aria-label="Вход и регистрация">
+                <div class="auth-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="screen-scroll auth-scroll" id="auth-scroll">
+                  <div class="auth-wrap">
+                    <button class="icon-btn icon-btn--ghost auth-back" id="auth-back" type="button" aria-label="Назад">
+                      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+                    </button>
+
+                    <div class="auth-brand" aria-hidden="true">
+                      <span class="auth-brand__mark" data-logo-mark><svg viewBox="0 0 40 40"><use href="#i-lumen"/></svg></span>
+                      <span class="auth-brand__word">Lumen</span>
+                    </div>
+
+                    <div id="auth-forms">
+                      <h1 class="auth-title" id="auth-title">С возвращением<br>в Lumen</h1>
+                      <p class="auth-lead" id="auth-lead">Войди, чтобы сохранить фонотеку, плейлисты и оформление на этом устройстве.</p>
+
+                      <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+                        <button class="is-active" type="button" data-auth-tab="login" role="tab" aria-selected="true">Войти</button>
+                        <button type="button" data-auth-tab="register" role="tab" aria-selected="false">Создать профиль</button>
+                      </div>
+
+                      <form class="auth-form" id="profile-login-form">
+                        <label class="auth-field"><span>Логин или email</span>
+                          <input id="profile-login-name" type="text" autocomplete="username" required placeholder="Логин или email">
+                        </label>
+                        <label class="auth-field"><span>Пароль</span>
+                          <input id="profile-login-password" type="password" autocomplete="current-password" required placeholder="Пароль">
+                        </label>
+                        <div class="auth-row">
+                          <label class="auth-remember"><input id="profile-remember" type="checkbox" checked><span>Запомнить меня</span></label>
+                          <span class="auth-hint">Локально и без облака</span>
+                        </div>
+                        <button class="auth-submit" type="submit"><span>Войти</span></button>
+                      </form>
+
+                      <form class="auth-form" id="profile-register-form" hidden>
+                        <label class="auth-field"><span>Имя</span>
+                          <input id="profile-register-name" type="text" maxlength="40" autocomplete="nickname" required placeholder="Как тебя зовут?">
+                        </label>
+                        <label class="auth-field"><span>Логин или email</span>
+                          <input id="profile-register-email" type="text" maxlength="80" autocomplete="username" required placeholder="Логин или email">
+                        </label>
+                        <label class="auth-field"><span>Пароль</span>
+                          <input id="profile-register-password" type="password" minlength="4" autocomplete="new-password" required placeholder="Придумай пароль">
+                        </label>
+                        <button class="auth-submit" type="submit"><span>Создать профиль</span></button>
+                      </form>
+
+                      <div class="auth-divider"><span>или</span></div>
+                      <button class="auth-guest" id="auth-guest" type="button">
+                        <span class="material-symbols-rounded" aria-hidden="true">person</span>
+                        Продолжить без профиля
+                      </button>
+
+                      <p class="auth-switch" id="auth-switch">Нет профиля? <button type="button" data-auth-switch-tab="register">Создать профиль</button></p>
+                      <p class="auth-note">Профиль остаётся на этом устройстве: пароль хранится как SHA-256 хеш и не отправляется в сеть.</p>
+                    </div>
+
+                    <div class="auth-account" id="auth-account" hidden>
+                      <span class="auth-account__badge"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Ты в профиле</span>
+                      <h1 class="auth-title"><span id="auth-account-name">Профиль</span></h1>
+                      <p class="auth-lead" id="auth-account-note">профиль хранится только на этом устройстве</p>
+                      <button class="auth-submit" id="auth-account-home" type="button"><span>Продолжить слушать</span></button>
+                      <button class="auth-guest" id="auth-account-logout" type="button">
+                        <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+                        Выйти из профиля
+                      </button>
+                    </div>
+
+                    <div class="auth-features" aria-hidden="true">
+                      <span><span class="material-symbols-rounded">library_music</span>Своя фонотека</span>
+                      <span><span class="material-symbols-rounded">graphic_eq</span>Полные треки</span>
+                      <span><span class="material-symbols-rounded">wifi_off</span>Офлайн</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="favorites" aria-label="Избранное">
+                <div class="screen-scroll" id="favorites-scroll">
+                  <header class="screen-heading">
+                    <span class="screen-kicker">САМОЕ ЛЮБИМОЕ</span>
+                    <div class="screen-heading__row">
+                      <h1>Избранное</h1>
+                      <span class="heading-icon heading-icon--tertiary"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></span>
+                    </div>
+                    <p id="favorites-summary">Пока пусто</p>
+                  </header>
+
+                  <div class="favorite-hero" id="favorite-hero">
+                    <div class="favorite-hero__copy">
+                      <span class="favorite-hero__kicker"><span class="material-symbols-rounded" aria-hidden="true">favorite</span>ТВОЯ ПОДБОРКА</span>
+                      <strong id="favorite-hero-title">Твоя подборка</strong>
+                      <span id="favorite-hero-text">Треки, которые ты отметил сердечком</span>
+                      <button class="text-btn favorite-hero__action" id="favorite-hero-action" type="button" hidden>
+                        <span class="material-symbols-rounded" aria-hidden="true">library_music</span>Открыть медиатеку
+                      </button>
+                    </div>
+                    <div class="favorite-hero__art" id="favorite-hero-art" aria-hidden="true"></div>
+                    <button class="icon-btn icon-btn--filled" id="favorites-play" type="button" aria-label="Играть избранное"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span></button>
+                  </div>
+
+                  <div class="track-list" id="favorites-list"></div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="settings" aria-label="Настройки">
+                <div class="screen-scroll" id="settings-scroll">
+                  <header class="screen-heading">
+                    <span class="screen-kicker">ПЕРСОНАЛЬНО</span>
+                    <div class="screen-heading__row">
+                      <h1>Настройки</h1>
+                      <span class="heading-icon"><span class="material-symbols-rounded" aria-hidden="true">tune</span></span>
+                    </div>
+                    <p>Всё хранится на этом устройстве</p>
+                  </header>
+
+                  <section class="settings-card settings-card--profile" id="settings-profile-card">
+                    <button class="profile-summary" id="settings-profile" type="button">
+                      <span class="profile-summary__avatar">
+                        <img id="settings-avatar" alt="" hidden>
+                        <span class="material-symbols-rounded" id="settings-avatar-icon" aria-hidden="true">person</span>
+                      </span>
+                      <span class="profile-summary__copy">
+                        <strong id="settings-profile-name">Гость</strong>
+                        <small id="settings-profile-note">Войди, чтобы сохранить своё оформление</small>
+                      </span>
+                      <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                    </button>
+                  </section>
+
+                  <section class="settings-card settings-card--themes">
+                    <div class="settings-card__head">
+                      <span class="settings-card__icon"><span class="material-symbols-rounded" aria-hidden="true">palette</span></span>
+                      <div><h2>Темы</h2><p id="theme-current">Lumen Black · фирменный чёрно-янтарный</p></div>
+                    </div>
+
+                    <div class="chip-row theme-filters" id="theme-filters" role="group" aria-label="Семейство тем">
+                      <button class="chip is-selected" type="button" data-theme-family="all">Все</button>
+                      <button class="chip" type="button" data-theme-family="lumen">Lumen</button>
+                      <button class="chip" type="button" data-theme-family="pixel">Pixel</button>
+                      <button class="chip" type="button" data-theme-family="material">Material</button>
+                    </div>
+
+                    <div class="theme-gallery" id="theme-gallery" role="radiogroup" aria-label="Темы оформления"></div>
+
+                    <div class="setting-static">
+                      <span class="material-symbols-rounded" aria-hidden="true">crop_square</span>
+                      <span><strong>Минимализм</strong><small>Плоские панели без размытия и «жидкого стекла»</small></span>
+                    </div>
+
+                    <label class="setting-row setting-row--switch" for="animations-toggle">
+                      <span class="setting-row__copy"><strong>Плавные анимации</strong><small>Переходы, каскады и движение интерфейса</small></span>
+                      <input class="switch" id="animations-toggle" type="checkbox">
+                    </label>
+                  </section>
+
+                  <section class="settings-card settings-card--logo">
+                    <div class="settings-card__head">
+                      <span class="settings-card__icon"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span></span>
+                      <div><h2>Значок приложения</h2><p>Главный экран телефона и рабочий стол ПК</p></div>
+                    </div>
+
+                    <div class="logo-current">
+                      <span class="logo-current__mark" data-logo-mark><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
+                      <div class="logo-current__copy"><strong id="logo-name">Искра</strong><small id="logo-note">Значок на главном экране и рабочем столе</small></div>
+                      <button class="mini-btn" id="logo-upload" type="button"><span class="material-symbols-rounded" aria-hidden="true">upload</span>Загрузить</button>
+                    </div>
+
+                    <div class="logo-presets" id="logo-presets" role="group" aria-label="Логотипы Lumen"></div>
+
+                    <div class="logo-actions">
+                      <p>Фирменный знак сразу меняет иконку на главном экране Android и ярлык Lumen на рабочем столе Windows. Свой PNG, JPEG или WebP обрезается до квадрата и хранится на устройстве.</p>
+                      <button class="text-btn" id="logo-reset" type="button"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Сбросить</button>
+                    </div>
+                    <input class="visually-hidden" id="logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+                  </section>
+
+                  <section class="settings-card">
+                    <div class="settings-card__head">
+                      <span class="settings-card__icon"><span class="material-symbols-rounded" aria-hidden="true">library_music</span></span>
+                      <div><h2>Моя музыка</h2><p>Локальная фонотека</p></div>
+                    </div>
+
+                    <button class="setting-row setting-row--button" id="settings-add" type="button">
+                      <span class="setting-row__copy"><strong>Добавить файлы</strong><small>MP3, M4A, FLAC, WAV, OGG</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">add</span></span>
+                    </button>
+
+                    <div class="storage-block">
+                      <div class="storage-block__top"><span><span class="material-symbols-rounded" aria-hidden="true">storage</span>Хранилище</span><strong id="settings-storage">0 треков · 0 МБ</strong></div>
+                      <div class="storage-track"><i id="settings-storage-bar"></i></div>
+                      <p>Файлы хранятся локально на устройстве — в приложении Lumen для Windows или Android.</p>
+                    </div>
+
+                    <button class="setting-row setting-row--button setting-row--danger" id="settings-clear" type="button">
+                      <span class="setting-row__copy"><strong>Очистить фонотеку</strong><small>Удалить все треки, включая демо</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">delete</span></span>
+                    </button>
+
+                    <button class="setting-row setting-row--button" id="settings-restore-demos" type="button" hidden>
+                      <span class="setting-row__copy"><strong>Вернуть демо-треки</strong><small>Снова показать встроенные треки Lumen</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">restore</span></span>
+                    </button>
+                  </section>
+
+                  <section class="settings-card">
+                    <div class="settings-card__head">
+                      <span class="settings-card__icon"><span class="material-symbols-rounded" aria-hidden="true">equalizer</span></span>
+                      <div><h2>Звук и управление</h2><p>Эквалайзер и клавиатура</p></div>
+                    </div>
+
+                    <button class="setting-row setting-row--button" id="settings-equalizer" type="button">
+                      <span class="setting-row__copy"><strong>Эквалайзер</strong><small id="settings-eq-note">Пресет «Плоский» · выключен</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">graphic_eq</span></span>
+                    </button>
+
+                    <button class="setting-row setting-row--button" id="settings-shortcuts" type="button">
+                      <span class="setting-row__copy"><strong>Горячие клавиши</strong><small>Пробел, стрелки, M, F и другие</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></span>
+                    </button>
+                  </section>
+
+                  <section class="settings-card settings-card--about">
+                    <div class="about-brand">
+                      <span class="about-brand__mark" data-logo-mark><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
+                      <div><strong>Lumen</strong><span>личный плеер · версия 1.6.0</span></div>
+                      <span class="material-symbols-rounded">auto_awesome</span>
+                    </div>
+                    <p>Музыка в духе Spotify с чёрно-янтарным характером Lumen: локальная фонотека, полные треки из SoundCloud и открытого каталога, приложение для Android и Windows. Данные остаются на устройстве.</p>
+                    <div class="about-tags"><span>Spotify-подобный интерфейс</span><span>Material Design 3</span><span>Windows</span><span>Android</span></div>
+                  </section>
+
+                  <div class="settings-note">
+                    <span class="material-symbols-rounded" aria-hidden="true">info</span>
+                    <span>Файлы не отправляются в интернет. Очистка данных приложения удалит и фонотеку.</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="screen" data-screen="profile" aria-label="Профиль">
+                <div class="screen-scroll" id="profile-scroll">
+                  <header class="profile-page" id="profile-page">
+                    <span class="profile-page__wash" aria-hidden="true"></span>
+                    <button class="icon-btn icon-btn--ghost profile-page__back" id="profile-page-back" type="button" aria-label="Назад">
+                      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+                    </button>
+                    <button class="profile-page__avatar" id="profile-page-avatar" type="button" aria-label="Сменить фото профиля">
+                      <img id="profile-page-avatar-img" alt="" hidden>
+                      <span id="profile-page-avatar-initial">?</span>
+                      <span class="material-symbols-rounded" id="profile-page-avatar-icon" aria-hidden="true">person</span>
+                    </button>
+                    <div class="profile-page__copy">
+                      <span class="profile-page__kicker">Профиль</span>
+                      <h1 id="profile-page-name">Гость</h1>
+                      <p id="profile-page-meta">Локальный профиль · данные на устройстве</p>
+                    </div>
+                  </header>
+
+                  <div class="profile-page__actions">
+                    <button class="btn btn--primary" id="profile-page-edit" type="button">
+                      <span class="material-symbols-rounded" aria-hidden="true">edit</span>Изменить
+                    </button>
+                    <button class="icon-btn icon-btn--tonal" id="profile-page-settings" type="button" aria-label="Настройки">
+                      <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+                    </button>
+                    <button class="icon-btn icon-btn--tonal" id="profile-page-logout" type="button" aria-label="Выйти из профиля">
+                      <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+                    </button>
+                  </div>
+
+                  <div class="profile-page__guest" id="profile-page-guest" hidden>
+                    <strong>Войди или создай профиль</strong>
+                    <p>Имя, аватар, плейлисты и оформление сохранятся на этом устройстве.</p>
+                    <button class="btn btn--primary" id="profile-page-auth" type="button">
+                      <span class="material-symbols-rounded" aria-hidden="true">login</span>Войти
+                    </button>
+                  </div>
+
+                  <section class="profile-section" aria-labelledby="profile-artists-title">
+                    <div class="section-head">
+                      <h2 id="profile-artists-title">Топ исполнителей этого месяца</h2>
+                    </div>
+                    <div class="profile-artists" id="profile-top-artists"></div>
+                  </section>
+
+                  <section class="profile-section" aria-labelledby="profile-playlists-title">
+                    <div class="section-head">
+                      <h2 id="profile-playlists-title">Открытые плейлисты</h2>
+                      <button class="text-btn" type="button" data-playlist-create>Создать</button>
+                    </div>
+                    <div class="profile-playlist-grid" id="profile-page-playlists"></div>
+                  </section>
+                </div>
+              </section>
+            </main>
+
+            <aside class="spotify-now" id="spotify-now" aria-label="Сейчас играет">
+              <div class="spotify-now__head">
+                <strong>Сейчас играет</strong>
+                <button class="icon-btn icon-btn--ghost" id="now-open-player" type="button" aria-label="Открыть плеер">
+                  <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                </button>
+              </div>
+              <div class="spotify-now__empty" id="now-empty">
+                <span class="material-symbols-rounded" aria-hidden="true">album</span>
+                <strong>Ничего не играет</strong>
+                <p>Выбери трек — здесь появятся обложка, текст и очередь.</p>
+              </div>
+              <div class="spotify-now__body" id="now-body" hidden>
+                <button class="spotify-now__cover" id="now-cover-button" type="button" aria-label="Открыть плеер">
+                  <img id="now-cover" alt="">
+                </button>
+                <div class="spotify-now__meta">
+                  <strong id="now-title">—</strong>
+                  <span id="now-artist">—</span>
+                  <small id="now-context">—</small>
+                </div>
+                <div class="spotify-now__section">
+                  <div class="spotify-now__section-head">
+                    <strong>Текст песни</strong>
+                    <button class="text-btn" id="now-karaoke" type="button">Караоке</button>
+                  </div>
+                  <div class="spotify-now__lyrics" id="now-lyrics">
+                    <p>Текст появится здесь, когда откроешь караоке.</p>
+                  </div>
+                </div>
+                <div class="spotify-now__section">
+                  <div class="spotify-now__section-head">
+                    <strong>Далее в очереди</strong>
+                    <button class="text-btn" type="button" data-goto="library">Очередь</button>
+                  </div>
+                  <div class="spotify-now__queue" id="now-queue"></div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="miniplayer" id="miniplayer" aria-hidden="true">
+              <span class="miniplayer__progress"><i id="mini-progress"></i></span>
+              <button class="miniplayer__body" id="mini-open" type="button" aria-label="Открыть плеер">
+                <span class="miniplayer__art">
+                  <img id="mini-cover" alt="" loading="lazy">
+                  <span class="media-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                </span>
+                <span class="miniplayer__copy"><strong id="mini-title">—</strong><span id="mini-artist">—</span></span>
+              </button>
+              <button class="miniplayer__device" id="mini-device" type="button" aria-label="Устройство воспроизведения">
+                <span class="material-symbols-rounded" aria-hidden="true">speaker</span>
+              </button>
+              <button class="miniplayer__check" id="mini-favorite" type="button" aria-label="В избранное" aria-pressed="false">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              </button>
+              <button class="miniplayer__play" id="mini-play" type="button" aria-label="Играть">
+                <span class="material-symbols-rounded" id="mini-play-icon" aria-hidden="true">play_arrow</span>
+              </button>
+            </div>
+
+            <nav class="tabbar" aria-label="Основная навигация">
+              <span class="tabbar__glow" id="tab-glow" aria-hidden="true"></span>
+              <div class="rail-brand" aria-label="Lumen">
+                <span class="rail-brand__mark" data-logo-mark><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
+                <span class="rail-brand__word">Lumen</span>
+              </div>
+              <button class="tab is-active" type="button" data-goto="home" aria-current="page">
+                <span class="tab__indicator"><span class="material-symbols-rounded" aria-hidden="true">home</span></span>
+                <span class="tab__label">Главная</span>
+              </button>
+              <button class="tab" type="button" data-goto="catalog">
+                <span class="tab__indicator"><span class="material-symbols-rounded" aria-hidden="true">search</span></span>
+                <span class="tab__label">Поиск</span>
+              </button>
+              <button class="tab" type="button" data-goto="library">
+                <span class="tab__indicator"><span class="material-symbols-rounded" aria-hidden="true">library_music</span></span>
+                <span class="tab__label">Моя медиатека</span>
+              </button>
+              <button class="tab" id="tab-create" type="button">
+                <span class="tab__indicator"><span class="material-symbols-rounded" aria-hidden="true">add</span></span>
+                <span class="tab__label">Создать</span>
+              </button>
+              <div class="rail-library" id="rail-library">
+                <div class="rail-library__head">
+                  <span>Твоя медиатека</span>
+                  <button class="rail-library__add" type="button" data-playlist-create aria-label="Создать плейлист">
+                    <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                  </button>
+                </div>
+                <div class="rail-library__list" id="sidebar-playlists"></div>
+              </div>
+            </nav>
+
+            <section class="player-sheet" id="player-sheet" aria-hidden="true" aria-label="Плеер">
+              <span class="player-grabber" aria-hidden="true"></span>
+              <img class="player-sheet__backdrop" id="player-backdrop" alt="" aria-hidden="true">
+              <span class="player-sheet__wash" aria-hidden="true"></span>
+              <div class="player-content">
+                <header class="player-top">
+                  <button class="icon-btn icon-btn--player" id="player-close" type="button" aria-label="Свернуть плеер">
+                    <span class="material-symbols-rounded" aria-hidden="true">keyboard_arrow_down</span>
+                  </button>
+                  <div class="player-top__copy">
+                    <span class="player-top__kicker"><span class="media-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="player-context">ИЗ ФОНОТЕКИ</span></span>
+                    <strong id="player-album">—</strong>
+                  </div>
+                  <button class="icon-btn icon-btn--player" id="player-more" type="button" aria-label="Действия с треком">
+                    <span class="material-symbols-rounded" aria-hidden="true">more_vert</span>
+                  </button>
+                </header>
+
+                <div class="player-stage">
+                  <div class="player-art" id="player-art">
+                    <span class="player-vinyl" id="player-vinyl" aria-hidden="true"><i></i></span>
+                    <img id="player-cover" alt="">
+                    <span class="player-tonearm" id="player-tonearm" aria-hidden="true"><i></i></span>
+                    <span class="player-art__reflection" aria-hidden="true"></span>
+                  </div>
+                  <canvas class="player-viz" id="player-viz" aria-hidden="true"></canvas>
+
+                  <div class="player-meta">
+                    <div class="player-meta__copy">
+                      <h2 id="player-title">—</h2>
+                      <p id="player-artist">—</p>
+                    </div>
+                    <button class="icon-btn icon-btn--favorite" id="player-favorite" type="button" aria-label="В избранное" aria-pressed="false">
+                      <span class="material-symbols-rounded" aria-hidden="true">favorite</span>
+                    </button>
+                  </div>
+
+                  <div class="player-seek">
+                    <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка трека">
+                    <div class="player-times"><span id="current-time">0:00</span><span id="total-time">0:00</span></div>
+                  </div>
+
+                  <div class="transport">
+                    <button class="transport__small" id="shuffle" type="button" aria-label="Перемешивание">
+                      <span class="material-symbols-rounded" aria-hidden="true">shuffle</span>
+                    </button>
+                    <button class="transport__skip" id="prev" type="button" aria-label="Предыдущий трек">
+                      <span class="material-symbols-rounded" aria-hidden="true">skip_previous</span>
+                    </button>
+                    <button class="transport__play" id="main-play" type="button" aria-label="Играть">
+                      <span class="material-symbols-rounded" id="main-play-icon" aria-hidden="true">play_arrow</span>
+                    </button>
+                    <button class="transport__skip" id="next" type="button" aria-label="Следующий трек">
+                      <span class="material-symbols-rounded" aria-hidden="true">skip_next</span>
+                    </button>
+                    <button class="transport__small" id="repeat" type="button" aria-label="Повтор выключен">
+                      <span class="material-symbols-rounded" id="repeat-icon" aria-hidden="true">repeat</span>
+                    </button>
+                  </div>
+
+                  <div class="player-bottom">
+                    <button class="player-bottom__button" id="player-queue-open" type="button">
+                      <span class="material-symbols-rounded" aria-hidden="true">queue_music</span>
+                      <span>Очередь <i id="player-queue-count">0</i></span>
+                    </button>
+                    <button class="player-bottom__icon" id="player-karaoke" type="button" aria-label="Караоке">
+                      <span class="material-symbols-rounded" aria-hidden="true">mic</span>
+                    </button>
+                    <button class="player-bottom__icon" id="player-jam" type="button" aria-label="Слушать вместе">
+                      <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+                    </button>
+                    <button class="player-bottom__icon" id="player-eq" type="button" aria-label="Эквалайзер">
+                      <span class="material-symbols-rounded" aria-hidden="true">equalizer</span>
+                    </button>
+                    <span class="format-chip" id="player-format">MP3</span>
+                  </div>
+
+                  <div class="player-volume" id="player-volume">
+                    <button class="player-volume__button" id="volume-toggle" type="button" aria-label="Выключить звук">
+                      <span class="material-symbols-rounded" id="volume-icon" aria-hidden="true">volume_up</span>
+                    </button>
+                    <input class="volume" id="volume" type="range" min="0" max="100" step="1" value="90" aria-label="Громкость">
+                    <span class="player-volume__value" id="volume-value">90%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="player-empty" id="player-empty">
+                <span class="player-empty__mark" data-logo-mark><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
+                <span class="section-kicker">LUMEN PLAYER</span>
+                <strong>Плеер ждёт музыку</strong>
+                <p>Выбери трек в медиатеке или включи Lumen Radio — обложка, визуализатор и управление появятся здесь.</p>
+                <button class="btn btn--primary" type="button" data-goto="library">Открыть медиатеку</button>
+              </div>
+            </section>
+
+            <div class="sheet-layer" id="queue-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="queue" aria-label="Закрыть очередь"></button>
+              <section class="sheet sheet--queue" role="dialog" aria-modal="true" aria-labelledby="queue-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="queue-title">Очередь</h2><p id="queue-sub">0 треков</p></div>
+                  <button class="icon-btn icon-btn--surface" id="queue-close" type="button" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="queue-list" id="queue-list"></div>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="add-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="add" aria-label="Закрыть добавление музыки"></button>
+              <section class="sheet sheet--add" role="dialog" aria-modal="true" aria-labelledby="add-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="add-title">Добавить музыку</h2><p>Файлы останутся на этом устройстве</p></div>
+                  <button class="icon-btn icon-btn--surface" id="add-close" type="button" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+
+                <button class="dropzone" id="add-files-button" type="button">
+                  <span class="dropzone__icon"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span></span>
+                  <strong>Выбрать аудиофайлы</strong>
+                  <span>MP3, M4A, FLAC, WAV, OGG · можно несколько сразу</span>
+                </button>
+
+                <button class="add-link add-link--ghost" id="add-link-open" type="button">
+                  <span class="add-link__marks" aria-hidden="true">
+                    <span class="add-link__icon material-symbols-rounded">add</span>
+                  </span>
+                  <span class="add-link__copy">
+                    <strong>Добавить по ссылке</strong>
+                    <small>Трек, альбом или плейлист из сервиса</small>
+                  </span>
+                  <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+                </button>
+
+                <div class="import-progress" id="import-progress" hidden>
+                  <div class="import-progress__top"><span id="import-label">Читаю файлы…</span><strong id="import-count">0 / 0</strong></div>
+                  <div class="import-progress__track"><i id="import-progress-bar"></i></div>
+                  <p id="import-detail">Поддерживаемые форматы</p>
+                </div>
+
+                <div class="add-note">
+                  <span class="material-symbols-rounded" aria-hidden="true">info</span>
+                  <p>Можно перетащить файлы в любое место прототипа. Название и обложка считываются из MP3-тегов; для остальных форматов подставится имя файла и сгенерированная обложка.</p>
+                </div>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="link-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="link" aria-label="Закрыть добавление по ссылке"></button>
+              <section class="sheet sheet--link" role="dialog" aria-modal="true" aria-labelledby="link-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="link-title">Добавить по ссылке</h2><p>SoundCloud · официальный встроенный плеер</p></div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="link" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+
+                <form class="form-stack link-form" id="link-form">
+                  <div class="link-sources" id="link-sources" role="tablist" aria-label="Сервис">
+                    <button class="link-source is-active" type="button" data-link-source="soundcloud" role="tab" aria-selected="true">
+                      <i class="source-mark source-mark--soundcloud" aria-hidden="true"></i>
+                      <span><strong>SoundCloud</strong><small>Трек или сет</small></span>
+                    </button>
+                  </div>
+
+                  <label class="field"><span>Ссылка</span>
+                    <span class="field__control">
+                      <input id="link-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://soundcloud.com/artist/track" required>
+                      <button class="field__action" id="link-paste" type="button" aria-label="Вставить из буфера обмена" title="Вставить из буфера">
+                        <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                      </button>
+                    </span>
+                  </label>
+
+                  <div class="link-preview" id="link-preview" hidden>
+                    <span class="link-preview__art"><img id="link-preview-img" alt=""><span class="material-symbols-rounded" id="link-preview-icon" aria-hidden="true">graphic_eq</span></span>
+                    <span class="link-preview__copy"><strong id="link-preview-title">—</strong><small id="link-preview-artist">—</small></span>
+                    <span class="link-preview__badge" id="link-preview-badge">Ссылка</span>
+                  </div>
+
+                  <div class="link-fields">
+                    <label class="field"><span>Название <small>необязательно</small></span><input id="link-title-input" type="text" maxlength="120" autocomplete="off" placeholder="Подставится из ссылки"></label>
+                    <label class="field"><span>Артист <small>необязательно</small></span><input id="link-artist-input" type="text" maxlength="80" autocomplete="off" placeholder="Подставится из ссылки"></label>
+                  </div>
+
+                  <p class="link-hint" id="link-hint">Вставь ссылку — название и обложку попробуем подтянуть автоматически.</p>
+
+                  <div class="form-actions">
+                    <button class="btn btn--tonal" type="button" data-close-sheet="link">Отмена</button>
+                    <button class="btn btn--primary" type="submit" id="link-submit"><span class="material-symbols-rounded" aria-hidden="true">add</span>Добавить</button>
+                  </div>
+                  <p class="form-note">Трек останется ссылкой в медиатеке и играет через официальный плеер SoundCloud. Lumen хранит только ссылку и название.</p>
+                </form>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="webplayer-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="webplayer" aria-label="Закрыть плеер сервиса"></button>
+              <section class="sheet sheet--webplayer" role="dialog" aria-modal="true" aria-labelledby="webplayer-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head webplayer-head">
+                  <div class="webplayer-head__copy">
+                    <span class="webplayer-source" id="webplayer-source">SoundCloud</span>
+                    <h2 id="webplayer-title">—</h2>
+                    <p id="webplayer-artist">—</p>
+                  </div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="webplayer" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="webplayer-stage">
+                  <iframe id="webplayer-frame" title="Плеер сервиса" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+                <div class="webplayer-actions">
+                  <a class="btn btn--tonal" id="webplayer-original" href="#" target="_blank" rel="noopener">Открыть в сервисе</a>
+                  <button class="btn btn--primary" type="button" data-close-sheet="webplayer">Готово</button>
+                </div>
+                <p class="webplayer-note" id="webplayer-note">Официальный плеер сервиса: видео и звук идут напрямую из YouTube или SoundCloud. Lumen хранит только ссылку и название.</p>
+                <button class="text-btn webplayer-find" id="webplayer-find" type="button" hidden>Найти в SoundCloud</button>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="track-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="track" aria-label="Закрыть действия с треком"></button>
+              <section class="sheet sheet--track" role="dialog" aria-modal="true" aria-labelledby="track-menu-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <div class="track-menu__head">
+                  <img id="track-menu-cover" alt="">
+                  <div><strong id="track-menu-title">—</strong><span id="track-menu-artist">—</span><small id="track-menu-info">—</small></div>
+                  <button class="icon-btn icon-btn--surface" id="track-menu-close" type="button" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </div>
+                <div class="sheet-menu">
+                  <button class="sheet-menu__item" id="track-menu-play" type="button"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span><span>Играть сейчас</span></button>
+                  <button class="sheet-menu__item" id="track-menu-favorite" type="button"><span class="material-symbols-rounded" aria-hidden="true">favorite</span><span id="track-menu-favorite-label">В избранное</span></button>
+                  <button class="sheet-menu__item" id="track-menu-download" type="button" hidden><span class="material-symbols-rounded" aria-hidden="true">download</span><span id="track-menu-download-label">Скачать для офлайна</span></button>
+                  <button class="sheet-menu__item" id="track-menu-playlist" type="button"><span class="material-symbols-rounded" aria-hidden="true">playlist_add</span><span>Добавить в плейлист</span></button>
+                  <button class="sheet-menu__item sheet-menu__item--danger" id="track-menu-delete" type="button"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Удалить из фонотеки</span></button>
+                </div>
+                <p class="track-menu__note">Файл удалится из памяти браузера. Отменить это нельзя.</p>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="shortcuts-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="shortcuts" aria-label="Закрыть горячие клавиши"></button>
+              <section class="sheet sheet--shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="shortcuts-title">Горячие клавиши</h2><p>Быстрое управление на компьютере</p></div>
+                  <button class="icon-btn icon-btn--surface" id="shortcuts-close" type="button" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="shortcut-list">
+                  <div><span class="shortcut-keys"><kbd>Пробел</kbd></span><span>Пауза или продолжение</span></div>
+                  <div><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span><span>Перемотка на 5 секунд</span></div>
+                  <div><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Громкость</span></div>
+                  <div><span class="shortcut-keys"><kbd>M</kbd></span><span>Выключить или вернуть звук</span></div>
+                  <div><span class="shortcut-keys"><kbd>F</kbd></span><span>Добавить трек в избранное</span></div>
+                  <div><span class="shortcut-keys"><kbd>/</kbd></span><span>Перейти к поиску</span></div>
+                  <div><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Закрыть окно или плеер</span></div>
+                </div>
+                <p class="shortcut-note">Клавиши работают, когда фокус не в поле ввода.</p>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="playlist-edit-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="playlist-edit" aria-label="Закрыть"></button>
+              <section class="sheet sheet--form" role="dialog" aria-modal="true" aria-labelledby="playlist-edit-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="playlist-edit-title">Новый плейлист</h2><p id="playlist-edit-sub">Собери подборку из своей музыки</p></div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="playlist-edit" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <form class="form-stack" id="playlist-form">
+                  <label class="field"><span>Название</span><input id="playlist-name" type="text" maxlength="60" required placeholder="Например, Ночная поездка"></label>
+                  <label class="field"><span>Описание</span><input id="playlist-desc" type="text" maxlength="120" placeholder="Необязательно"></label>
+                  <div class="form-actions">
+                    <button class="btn btn--tonal" type="button" data-close-sheet="playlist-edit">Отмена</button>
+                    <button class="btn btn--primary" type="submit" id="playlist-save">Создать</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="playlist-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="playlist" aria-label="Закрыть плейлист"></button>
+              <section class="sheet sheet--playlist" role="dialog" aria-modal="true" aria-labelledby="playlist-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="playlist-hero">
+                  <button class="icon-btn icon-btn--surface sheet__close" type="button" data-close-sheet="playlist" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                  <div class="playlist-hero__art" id="playlist-hero-art" aria-hidden="true"></div>
+                  <div class="playlist-hero__copy">
+                    <span class="section-kicker">ПЛЕЙЛИСТ</span>
+                    <h2 id="playlist-title">—</h2>
+                    <p id="playlist-summary">0 треков</p>
+                  </div>
+                </header>
+                <p class="playlist-desc" id="playlist-description" hidden></p>
+                <div class="playlist-actions">
+                  <button class="btn btn--primary" id="playlist-play" type="button"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Слушать</button>
+                  <button class="icon-btn icon-btn--tonal" id="playlist-shuffle" type="button" aria-label="Перемешать плейлист"><span class="material-symbols-rounded" aria-hidden="true">shuffle</span></button>
+                  <button class="icon-btn icon-btn--tonal" id="playlist-rename" type="button" aria-label="Переименовать плейлист"><span class="material-symbols-rounded" aria-hidden="true">tune</span></button>
+                  <button class="icon-btn icon-btn--tonal" id="playlist-remove" type="button" aria-label="Удалить плейлист"><span class="material-symbols-rounded" aria-hidden="true">delete</span></button>
+                </div>
+                <div class="track-list" id="playlist-tracks"></div>
+                <div class="state-card" id="playlist-empty" hidden>
+                  <span class="state-card__icon"><span class="material-symbols-rounded" aria-hidden="true">playlist_add</span></span>
+                  <strong>Плейлист пока пуст</strong>
+                  <p>Открой меню трека в медиатеке и выбери «Добавить в плейлист».</p>
+                </div>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="playlist-pick-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="playlist-pick" aria-label="Закрыть"></button>
+              <section class="sheet sheet--form" role="dialog" aria-modal="true" aria-labelledby="playlist-pick-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="playlist-pick-title">Добавить в плейлист</h2><p id="playlist-pick-sub">Выбери подборку</p></div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="playlist-pick" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="playlist-pick-list" id="playlist-pick-list"></div>
+                <button class="btn btn--tonal playlist-pick-create" id="playlist-pick-create" type="button"><span class="material-symbols-rounded" aria-hidden="true">add</span>Новый плейлист</button>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="profile-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="profile" aria-label="Закрыть профиль"></button>
+              <section class="sheet sheet--profile" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <div class="profile-cover" id="profile-cover">
+                  <span class="profile-cover__glow" aria-hidden="true"></span>
+                  <img id="profile-cover-img" alt="" hidden>
+                  <span class="profile-cover__wash" aria-hidden="true"></span>
+                  <div class="profile-cover__actions">
+                    <button class="icon-btn icon-btn--surface" id="profile-cover-edit" type="button" aria-label="Сменить обложку профиля" title="Сменить обложку">
+                      <span class="material-symbols-rounded" aria-hidden="true">upload</span>
+                    </button>
+                    <button class="icon-btn icon-btn--surface" id="profile-cover-clear" type="button" aria-label="Убрать обложку профиля" title="Убрать обложку" hidden>
+                      <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+                    </button>
+                    <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="profile" aria-label="Закрыть">
+                      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="profile-head">
+                  <button class="profile-avatar" id="profile-avatar-button" type="button" aria-label="Сменить аватар">
+                    <img id="profile-avatar-img" alt="" hidden>
+                    <span class="profile-avatar__initial" id="profile-avatar-initial" hidden>?</span>
+                    <span class="material-symbols-rounded" id="profile-avatar-icon" aria-hidden="true">person</span>
+                    <span class="profile-avatar__edit" aria-hidden="true"><span class="material-symbols-rounded">add</span></span>
+                  </button>
+                  <div class="profile-id">
+                    <span class="profile-badge"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span id="profile-badge-label">Локальный профиль</span></span>
+                    <h2 id="profile-title">Профиль</h2>
+                    <p id="profile-subtitle">Гость · данные только на этом устройстве</p>
+                  </div>
+                </div>
+
+                <div class="profile-auth" id="profile-guest">
+                  <p class="profile-auth__lead">Войди, чтобы сохранить имя, фото профиля и оформление на этом устройстве.</p>
+                  <button class="btn btn--primary profile-auth__cta" id="profile-goto-auth" type="button">
+                    <span class="material-symbols-rounded" aria-hidden="true">login</span>Войти или создать профиль
+                  </button>
+                </div>
+
+                <div class="profile-account" id="profile-account" hidden>
+                  <div class="profile-stats" id="profile-stats"></div>
+                  <div class="profile-playlists" id="profile-playlists"></div>
+                  <div class="profile-settings">
+                    <button class="setting-row setting-row--button" id="profile-reset-images" type="button" hidden>
+                      <span class="setting-row__copy"><strong>Сбросить фото и обложку</strong><small>Вернуть стандартный вид профиля</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span></span>
+                    </button>
+                    <button class="setting-row setting-row--button setting-row--danger" id="profile-logout" type="button">
+                      <span class="setting-row__copy"><strong>Выйти из профиля</strong><small>Данные останутся на устройстве</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">logout</span></span>
+                    </button>
+                  </div>
+                </div>
+                <input class="visually-hidden" id="profile-avatar-input" type="file" accept="image/png,image/jpeg,image/webp">
+                <input class="visually-hidden" id="profile-cover-input" type="file" accept="image/png,image/jpeg,image/webp">
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="eq-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="eq" aria-label="Закрыть эквалайзер"></button>
+              <section class="sheet sheet--eq" role="dialog" aria-modal="true" aria-labelledby="eq-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="eq-title">Эквалайзер</h2><p id="eq-sub">5 полос · Web Audio</p></div>
+                  <label class="switch-row"><span id="eq-state">Выкл</span><input class="switch" id="eq-toggle" type="checkbox"></label>
+                </header>
+                <div class="eq-presets" id="eq-presets" role="group" aria-label="Пресеты эквалайзера"></div>
+                <div class="eq-bands" id="eq-bands"></div>
+                <div class="eq-foot">
+                  <button class="text-btn" id="eq-reset" type="button"><span class="material-symbols-rounded" aria-hidden="true">restore</span>Сбросить</button>
+                  <span>−12 дБ … +12 дБ</span>
+                </div>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="artist-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="artist" aria-label="Закрыть артиста"></button>
+              <section class="sheet sheet--artist" role="dialog" aria-modal="true" aria-labelledby="artist-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="artist-hero">
+                  <button class="icon-btn icon-btn--surface sheet__close" type="button" data-close-sheet="artist" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                  <span class="artist-hero__art" id="artist-art"></span>
+                  <div class="artist-hero__copy">
+                    <span class="section-kicker">АРТИСТ</span>
+                    <h2 id="artist-title">—</h2>
+                    <p id="artist-sub">Загружаю треки…</p>
+                  </div>
+                </header>
+                <div class="catalog-list artist-list" id="artist-list"></div>
+                <div class="state-card" id="artist-state" hidden></div>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="karaoke-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="karaoke" aria-label="Закрыть караоке"></button>
+              <section class="sheet sheet--karaoke" role="dialog" aria-modal="true" aria-labelledby="karaoke-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="karaoke-title">Караоке</h2><p id="karaoke-sub">Подпевай — строки подсветятся сами</p></div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="karaoke" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+                <div class="karaoke-status" id="karaoke-status" aria-live="polite">Ищу текст песни…</div>
+                <div class="karaoke-lyrics" id="karaoke-lyrics"></div>
+                <div class="karaoke-foot">
+                  <button class="btn btn--tonal" id="karaoke-mic" type="button">
+                    <span class="material-symbols-rounded" aria-hidden="true">mic</span><span id="karaoke-mic-label">Включить микрофон</span>
+                  </button>
+                  <div class="karaoke-score" id="karaoke-score" hidden>
+                    <span>Оценка</span><strong id="karaoke-score-value">0%</strong>
+                  </div>
+                </div>
+                <p class="form-note">Текст и синхронизация — открытая база LRCLIB. Тапни по строке, чтобы перемотать.</p>
+              </section>
+            </div>
+
+            <div class="sheet-layer" id="jam-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" data-close-sheet="jam" aria-label="Закрыть совместное прослушивание"></button>
+              <section class="sheet sheet--jam" role="dialog" aria-modal="true" aria-labelledby="jam-title">
+                <span class="sheet__handle" aria-hidden="true"></span>
+                <header class="sheet__head">
+                  <div><h2 id="jam-title">Совместное радио</h2><p>Одна волна на всех — управляешь ты или друг</p></div>
+                  <button class="icon-btn icon-btn--surface" type="button" data-close-sheet="jam" aria-label="Закрыть">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </header>
+
+                <div class="jam-idle" id="jam-idle">
+                  <div class="jam-cards">
+                    <button class="jam-card" id="jam-create" type="button">
+                      <span class="jam-card__icon"><span class="material-symbols-rounded" aria-hidden="true">radio</span></span>
+                      <strong>Создать комнату</strong>
+                      <small>Ты ди-джей: твоя музыка играет у всех гостей</small>
+                    </button>
+                    <button class="jam-card" id="jam-join-open" type="button">
+                      <span class="jam-card__icon"><span class="material-symbols-rounded" aria-hidden="true">headphones</span></span>
+                      <strong>Присоединиться</strong>
+                      <small>Введи код комнаты друга</small>
+                    </button>
+                  </div>
+                  <form class="jam-join" id="jam-join-form" hidden>
+                    <label class="field"><span>Код комнаты</span>
+                      <input id="jam-code" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="например, LUMEN-XK42" required>
+                    </label>
+                    <div class="form-actions">
+                      <button class="btn btn--tonal" type="button" id="jam-join-cancel">Отмена</button>
+                      <button class="btn btn--primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">headphones</span>Слушать вместе</button>
+                    </div>
+                  </form>
+                  <p class="form-note">Соединение идёт напрямую между устройствами (WebRTC). Гостю нужен интернет — треки берутся из тех же каталогов.</p>
+                </div>
+
+                <div class="jam-room" id="jam-room" hidden>
+                  <div class="jam-status">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span id="jam-role">Комната создана</span>
+                  </div>
+                  <button class="jam-code" id="jam-copy-code" type="button" aria-label="Скопировать код комнаты">
+                    <small>Код комнаты · нажми, чтобы скопировать</small>
+                    <strong id="jam-code-value">—</strong>
+                  </button>
+                  <div class="jam-now" id="jam-now">
+                    <span class="jam-now__art"><span class="material-symbols-rounded" aria-hidden="true">graphic_eq</span></span>
+                    <div><strong id="jam-now-title">Тишина</strong><span id="jam-now-state">Включи трек — гости услышат его сразу</span></div>
+                  </div>
+                  <div class="jam-actions" id="jam-actions">
+                    <button class="btn btn--tonal" id="jam-leave" type="button"><span class="material-symbols-rounded" aria-hidden="true">link_off</span>Выйти из комнаты</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="confirm-layer" id="confirm-layer" aria-hidden="true">
+              <button class="sheet-scrim" type="button" id="confirm-scrim" aria-label="Отменить"></button>
+              <section class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+                <span class="confirm__icon"><span class="material-symbols-rounded" aria-hidden="true">delete</span></span>
+                <h2 id="confirm-title">Удалить?</h2>
+                <p id="confirm-text">Это действие нельзя отменить.</p>
+                <div class="confirm__actions">
+                  <button class="text-btn text-btn--large" id="confirm-cancel" type="button">Отмена</button>
+                  <button class="text-btn text-btn--danger text-btn--large" id="confirm-ok" type="button">Удалить</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="toast" id="toast" role="status" aria-live="polite">
+              <span class="material-symbols-rounded" id="toast-icon" aria-hidden="true">check_circle</span>
+              <span id="toast-text"></span>
+            </div>
+
+            <input class="visually-hidden" id="file-input" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.oga,.opus,.webm" multiple>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage__caption" aria-hidden="true">
+        <span><i></i>Lumen · 1.6</span>
+        <span>Материал · 1.6</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay__box">
+      <span class="material-symbols-rounded">upload_file</span>
+      <strong>Отпусти, чтобы добавить</strong>
+      <span>MP3, M4A, FLAC, WAV, OGG</span>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Для работы прототипа нужен JavaScript.</p></noscript>
+  <script src="js/material-color.js?v=20261129.14"></script>
+  <script src="js/core.js?v=20261129.14"></script>
+  <script src="js/vendor/hls.min.js?v=1.5.17"></script>
+  <script src="js/app.js?v=20261129.14"></script>
+</body>
+</html>

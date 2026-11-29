@@ -1,0 +1,27 @@
+﻿# Build artefacts
+build/
+dist/
+_screens/
+android/build/
+android/.gradle/
+android/app/src/main/assets/www/
+
+# Local backups and caches
+_backup_pre_*/
+_backup_pre_lumen/
+tools/__pycache__/
+**/__pycache__/
+*.pyc
+*.log
+_proxy.log
+
+# Signing material — keep the keystore local
+android/debug.keystore
+*.jks
+*.keystore
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
