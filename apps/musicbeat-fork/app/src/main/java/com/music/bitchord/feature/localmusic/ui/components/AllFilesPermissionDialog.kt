@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.FolderSpecial
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.AlertDialog
@@ -30,10 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.music.bitchord.R
 
 /**
  * First-launch permission dialog requesting All Files Access.
@@ -65,14 +67,14 @@ fun AllFilesPermissionDialog(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .background(Color.Black),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.FolderSpecial,
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(32.dp),
+                        tint = Color.White,
+                        modifier = Modifier.size(40.dp),
                     )
                 }
 
@@ -94,7 +96,7 @@ fun AllFilesPermissionDialog(
                     .padding(horizontal = 4.dp),
             ) {
                 Text(
-                    text = "BitChord is built to provide an uncompromised local music experience. To read your library, modify tags, and embed lyrics without system interruptions, BitChord requires All Files Access.",
+                    text = "Lumen is built to provide an uncompromised local music experience. To read your library, modify tags, and embed lyrics without system interruptions, Lumen requires All Files Access.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
