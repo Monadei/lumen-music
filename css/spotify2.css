@@ -1839,3 +1839,37 @@ html body:not(.glass-on) .tabbar {
 .catalog-back .material-symbols-rounded {
   font-size: 18px;
 }
+
+/* Oxocarbon surfaces ------------------------------------------------------- */
+
+html.theme-oxocarbon {
+  --sp-bg: #161616;
+  --sp-panel: #262626;
+  --sp-card: #262626;
+  --sp-card-hover: #393939;
+  --sp-elevated: #262626;
+  --sp-line: #393939;
+  --sp-text: #f2f4f8;
+  --sp-muted: #a8b0b9;
+  --sp-faint: #697077;
+  --sp-green: var(--md-primary);
+}
+
+html.theme-oxocarbon .search-category:nth-child(8n + 1) { background: linear-gradient(135deg, #163b4d, #33b1ff); }
+html.theme-oxocarbon .search-category:nth-child(8n + 2) { background: linear-gradient(135deg, #35275c, #be95ff); }
+html.theme-oxocarbon .search-category:nth-child(8n + 3) { background: linear-gradient(135deg, #0d3f40, #08bdba); }
+html.theme-oxocarbon .search-category:nth-child(8n + 4) { background: linear-gradient(135deg, #153b25, #42be65); }
+html.theme-oxocarbon .search-category:nth-child(8n + 5) { background: linear-gradient(135deg, #4d1d31, #ee5396); }
+html.theme-oxocarbon .search-category:nth-child(8n + 6) { background: linear-gradient(135deg, #4d3500, #ffb000); }
+html.theme-oxocarbon .search-category:nth-child(8n + 7) { background: linear-gradient(135deg, #0b3a40, #3ddbd9); }
+html.theme-oxocarbon .search-category:nth-child(8n + 8) { background: linear-gradient(135deg, #262626, #697077); }
+
+html.theme-oxocarbon {
+  --md-primary: #33b1ff !important;
+  --md-on-primary: #00131f !important;
+  --md-primary-container: #0d3b4f !important;
+  --md-on-primary-container: #bfe9ff !important;
+  --md-secondary: #be95ff !important;
+  --md-secondary-container: #35275c !important;
+  --md-on-secondary-container: #eadcff !important;
+}

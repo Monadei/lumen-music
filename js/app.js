@@ -164,8 +164,8 @@
     sort: "new",
     volume: 0.9,
     muted: false,
-    theme: "encore-green",
-    themeMigration: "encore-1",
+    theme: "oxocarbon",
+    themeMigration: "oxocarbon-1",
     cloudApiUrl: "",
   };
   const BUILTIN_THEME = {
@@ -237,8 +237,8 @@
     settings: {
       ...settingsDefaults,
       ...(storedSettings && typeof storedSettings === "object" ? storedSettings : {}),
-      ...(storedSettings && !storedSettings.themeMigration && (!storedSettings.theme || storedSettings.theme === "lumen-black")
-        ? { theme: "encore-green", themeMigration: "encore-1" }
+      ...(storedSettings && storedSettings.themeMigration !== "oxocarbon-1" && (!storedSettings.theme || storedSettings.theme === "lumen-black" || storedSettings.theme === "encore-green")
+        ? { theme: "oxocarbon", themeMigration: "oxocarbon-1" }
         : {}),
     },
     playlists: (Array.isArray(storedPlaylists) ? storedPlaylists : [])
@@ -884,6 +884,7 @@
 
   function applyTheme() {
     const theme = currentTheme();
+    document.documentElement.classList.toggle("theme-oxocarbon", theme.id === "oxocarbon");
     if (theme.id === BUILTIN_THEME.id) {
       clearPaletteOverrides();
       document.documentElement.dataset.theme = "dark";

@@ -3,8 +3,10 @@
   "use strict";
 
   const DEFAULT_SEED = "#4285F4";
-  const DEFAULT_THEME = "encore-green";
+  const DEFAULT_THEME = "oxocarbon";
   const THEMES = [
+    /* Oxocarbon — low-contrast carbon surfaces with electric blue and violet. */
+    { id: "oxocarbon", name: "Oxocarbon", seed: "#33B1FF", scheme: "fidelity", family: "lumen", hint: "Oxocarbon · углеродный тёмный интерфейс с синим акцентом" },
     /* Encore — content-first dark UI with Spotify's green accent. */
     { id: "encore-green", name: "Encore Green", seed: "#1DB954", scheme: "fidelity", family: "lumen", hint: "Spotify Encore · тёмный контент-ориентированный интерфейс" },
     /* Pixel OS — фирменные палитры Google Pixel в Material Design 3. */

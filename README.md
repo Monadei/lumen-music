@@ -1,4 +1,4 @@
-﻿# Lumen 1.6.7 — музыкальный плеер для Android и Windows
+﻿# Lumen 1.6.8 — музыкальный плеер для Android и Windows
 
 [![GitHub release](https://img.shields.io/github/v/release/Monadei/lumen-music)](https://github.com/Monadei/lumen-music/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-1f1f1f)](https://github.com/Monadei/lumen-music)
@@ -10,17 +10,17 @@ Lumen — личный плеер с характером Spotify: чёрный 
 
 ## Скачать
 
-Готовые сборки лежат в [GitHub Releases](https://github.com/Monadei/lumen-music/releases/tag/v1.6.7):
+Готовые сборки лежат в [GitHub Releases](https://github.com/Monadei/lumen-music/releases/tag/v1.6.8):
 
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| [Lumen-1.6.7-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.6.7/Lumen-1.6.7-Setup.exe) | установщик для Windows | 9,0 МБ | `3e606b9ba4a8afdb3868cf2de00f0793f8dbf38c37791a79db1e5d87b2a63275` |
-| [Lumen-1.6.7-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.6.7/Lumen-1.6.7-portable.zip) | портативная версия для Windows | 6,4 МБ | `1d335e50960cb81d42489bf67e71080cec4b1439aec3b28dac61878cfdc294a0` |
-| [Lumen-1.6.7.apk](https://github.com/Monadei/lumen-music/releases/download/v1.6.7/Lumen-1.6.7.apk) | приложение для Android | 6,9 МБ | `3409e227a999bfbe48b365af31c871d13198bb18b29133b84f0a09ca0f22d463` |
+| [Lumen-1.6.8-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.6.8/Lumen-1.6.8-Setup.exe) | установщик для Windows | 9,0 МБ | `6847e3be8a0109bba0a7de6d04f89b912e2b29aa9de8e893102d5875d3692442` |
+| [Lumen-1.6.8-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.6.8/Lumen-1.6.8-portable.zip) | портативная версия для Windows | 6,4 МБ | `c546945629ff91467d566e3099af9352016c91605363cf5217d045baa869a7ca` |
+| [Lumen-1.6.8.apk](https://github.com/Monadei/lumen-music/releases/download/v1.6.8/Lumen-1.6.8.apk) | приложение для Android | 6,9 МБ | `0ab7f6c8a2e80947dd77539aa597eed2a36d60d987218536ea543aaf9b588baa` |
 
-Контрольные суммы — в [SHA256.txt](https://github.com/Monadei/lumen-music/releases/download/v1.6.7/SHA256.txt), краткая инструкция — в `dist/README.txt`.
+Контрольные суммы — в [SHA256.txt](https://github.com/Monadei/lumen-music/releases/download/v1.6.8/SHA256.txt), краткая инструкция — в `dist/README.txt`.
 
-## Что нового в 1.6.7
+## Что нового в 1.6.8
 
 - **Один поиск вместо семи вкладок.** Убраны карточки источников, фильтры
   «Все / Полные / Архив» и лишние чипы. Один запрос уходит параллельно в
@@ -47,10 +47,10 @@ Lumen — личный плеер с характером Spotify: чёрный 
   быстрых плиток, правая колонка «Сейчас играет» с текстом и очередью,
   нижняя панель с обложкой и управлением. Телефон: «Моя медиатека» с
   фильтрами, полноширинный мини-плеер и нижний док «Главная · Поиск ·
-  Моя медиатека · Создать». Основная тема — Encore Green с тёмным фоном #121212 и контент-ориентированной сеткой Spotify.
+  Моя медиатека · Создать». Основная тема — Oxocarbon: фон #161616, электрический синий #33B1FF и фиолетовый #BE95FF.
 - **Минимализм без «жидкого стекла».** Убрана настройка стекла и размытие
   панелей: док, мини-плеер, шторки и шапка теперь плоские, почти непрозрачные.
-- **32 темы в настройках.** Вместо одной «Lumen Black» — галерея акцентов:
+- **33 темы в настройках.** Вместо одной «Lumen Black» — галерея акцентов:
   фирменные Lumen, Pixel и Material, с превью палитры и мгновенным
   переключением. Выбор сохраняется на устройстве.
 - **Музыка при выключенном экране.** На Android добавлен foreground-сервис
@@ -71,7 +71,7 @@ Lumen — личный плеер с характером Spotify: чёрный 
 - аудиокниги LibriVox отдельным экраном;
 - свои MP3, M4A, FLAC, WAV, OGG, импорт по ссылке;
 - плейлисты, избранное, очередь, повтор, перемешивание;
-- 32 цветовые темы (Lumen, Pixel, Material) с живым превью;
+- 33 цветовые темы (Lumen, Pixel, Material) с живым превью;
 - эквалайзер на 5 полос через Web Audio;
 - караоке с синхронным текстом и микрофоном;
 - совместное радио по коду комнаты;
@@ -87,7 +87,7 @@ Lumen — личный плеер с характером Spotify: чёрный 
   поток перед включением и автоматически переключается на превью Apple Music
   или версию из Internet Archive, не оставляя плеер на замершем кадре.
 - **Audius** в этом регионе отвечает `403` на все запросы, поэтому в
-  едином поиске 1.6.7 его нет. Плеер и остальные функции от этого не зависят.
+  едином поиске 1.6.8 его нет. Плеер и остальные функции от этого не зависят.
 - **Spotify** не отдаёт полный поток без авторизации и блокируется в регионе,
   поэтому удалён из интерфейса: его нет ни в поиске, ни в добавлении по ссылке.
 - **Совместное радио** использует ntfy.sh для обмена WebRTC-описаниями.
