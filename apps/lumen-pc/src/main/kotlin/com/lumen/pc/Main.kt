@@ -1,0 +1,820 @@
+﻿package com.lumen.pc
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.skia.Image as SkiaImage
+import java.awt.Dimension
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
+import javax.swing.JFileChooser
+import kotlin.math.roundToInt
+
+private val Ink = Color(0xFF050505)
+private val Panel = Color(0xFF0E0E0E)
+private val PanelHigh = Color(0xFF171717)
+private val Paper = Color(0xFFF4F1EA)
+private val Muted = Color(0xFF8C8C8C)
+private val Line = Color(0xFF232323)
+
+private enum class Mode { SONGS, ALBUMS, ARTISTS, LIBRARY }
+
+private data class LibraryRow(
+    val track: Track,
+    val title: String,
+    val subtitle: String,
+    val durationMs: Long,
+    val queue: List<Track>,
+)
+
+private val LumenColors = darkColorScheme(
+    primary = Paper,
+    onPrimary = Ink,
+    background = Ink,
+    onBackground = Paper,
+    surface = Panel,
+    onSurface = Paper,
+    surfaceVariant = PanelHigh,
+    onSurfaceVariant = Muted,
+    outline = Line,
+)
+
+fun main() = application {
+    val windowState = rememberWindowState(width = 1280.dp, height = 840.dp)
+    Window(
+        onCloseRequest = {
+            NativeAudio.shutdown()
+            exitApplication()
+        },
+        title = "Lumen 1.7.0",
+        state = windowState,
+    ) {
+        window.minimumSize = Dimension(980, 680)
+        MaterialTheme(colorScheme = LumenColors) {
+            App()
+        }
+    }
+}
+
+@Composable
+private fun App() {
+    val scope = rememberCoroutineScope()
+    val tracks = remember { mutableStateListOf<Track>() }
+    var mode by remember { mutableStateOf(Mode.SONGS) }
+    var query by remember { mutableStateOf("") }
+    var searchOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var current by remember { mutableStateOf<Track?>(null) }
+    var queue by remember { mutableStateOf<List<Track>>(emptyList()) }
+    var playing by remember { mutableStateOf(false) }
+    var position by remember { mutableStateOf(0.0) }
+    var duration by remember { mutableStateOf(0.0) }
+    var showPlayer by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(Unit) {
+        NativeAudio.init()
+        if (!NativeAudio.available) error = NativeAudio.lastError() ?: "Аудиодвижок не загрузился"
+        onDispose { NativeAudio.shutdown() }
+    }
+
+    LaunchedEffect(Unit) {
+        val loaded = withContext(Dispatchers.IO) { LibraryStore.load() }
+        tracks.addAll(loaded)
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (playing && NativeAudio.available) {
+                position = NativeAudio.position()
+                val nativeDuration = NativeAudio.duration()
+                if (nativeDuration > 0) duration = nativeDuration
+                if (NativeAudio.state() == 0 && position > 1.0) {
+                    playNext(queue, current, tracks)?.let { next ->
+                        current = next
+                        position = 0.0
+                        duration = next.durationSeconds
+                        NativeAudio.playFile(next.path)
+                    }
+                }
+            }
+            delay(250)
+        }
+    }
+
+    fun playTrack(track: Track, newQueue: List<Track>) {
+        queue = newQueue
+        current = track
+        position = 0.0
+        duration = track.durationSeconds
+        val ok = NativeAudio.playFile(track.path)
+        if (!ok) {
+            error = NativeAudio.lastError() ?: "Не удалось воспроизвести файл"
+            playing = false
+        } else {
+            playing = true
+            showPlayer = true
+        }
+    }
+
+    fun togglePlay() {
+        val track = current ?: return
+        if (!NativeAudio.available) return
+        if (playing) {
+            NativeAudio.pause()
+            playing = false
+        } else {
+            if (NativeAudio.state() == 2) NativeAudio.resume()
+            else NativeAudio.playFile(track.path)
+            playing = true
+        }
+    }
+
+    fun importFiles(files: List<File>) {
+        if (files.isEmpty()) return
+        importing = true
+        scope.launch {
+            val known = tracks.map { it.path }.toSet()
+            val added = withContext(Dispatchers.IO) {
+                files.filter { it.isFile && it.extension.lowercase() in LibraryStore.AUDIO_EXTENSIONS }
+                    .filterNot { it.absolutePath in known }
+                    .mapNotNull { LibraryStore.readMetadata(it) }
+            }
+            tracks.addAll(added)
+            LibraryStore.save(tracks)
+            importing = false
+            if (added.isEmpty()) error = "Новые аудиофайлы не найдены"
+        }
+    }
+
+    fun importFolder(folder: File) {
+        importing = true
+        scope.launch {
+            val known = tracks.map { it.path }.toSet()
+            val added = withContext(Dispatchers.IO) {
+                LibraryStore.scanFolder(folder).filterNot { it.path in known }
+            }
+            tracks.addAll(added)
+            LibraryStore.save(tracks)
+            importing = false
+            if (added.isEmpty()) error = "В папке не найдено новых треков"
+        }
+    }
+
+    val visibleTracks = tracks.filter {
+        query.isBlank() ||
+            it.title.contains(query, true) ||
+            it.artist.contains(query, true) ||
+            it.album.contains(query, true)
+    }
+    val rows = buildRows(mode, visibleTracks)
+
+    Box(Modifier.fillMaxSize().background(Ink)) {
+        Column(Modifier.fillMaxSize()) {
+            TopBar(
+                mode = mode,
+                onMenu = { settingsOpen = true },
+                onSettings = { settingsOpen = true },
+                onImport = {
+                    chooseFiles()?.let(::importFiles)
+                },
+                onSearch = { searchOpen = !searchOpen },
+            )
+            if (searchOpen) {
+                SearchField(
+                    query = query,
+                    onQuery = { query = it },
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+                )
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (rows.isEmpty()) {
+                    EmptyState(
+                        hasTracks = tracks.isNotEmpty(),
+                        onImport = { chooseFiles()?.let(::importFiles) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            start = 24.dp, end = 24.dp, top = 6.dp, bottom = 150.dp
+                        ),
+                    ) {
+                        items(rows, key = { it.track.path + it.title }) { row ->
+                            TrackRow(row) { playTrack(row.track, row.queue) }
+                        }
+                    }
+                }
+                if (importing) {
+                    Text(
+                        "Читаю метаданные…",
+                        color = Muted,
+                        fontSize = 12.sp,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(24.dp),
+                    )
+                }
+            }
+        }
+
+        if (current != null && !showPlayer) {
+            MiniPlayer(
+                track = current!!,
+                playing = playing,
+                position = position,
+                duration = duration,
+                onToggle = ::togglePlay,
+                onOpen = { showPlayer = true },
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(start = 18.dp, end = 18.dp, bottom = 92.dp)
+                    .fillMaxWidth(),
+            )
+        }
+
+        BottomNav(
+            mode = mode,
+            onMode = { mode = it },
+            onSearch = { searchOpen = !searchOpen },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+        )
+
+        if (showPlayer && current != null) {
+            FullPlayer(
+                track = current!!,
+                playing = playing,
+                position = position,
+                duration = duration,
+                onClose = { showPlayer = false },
+                onToggle = ::togglePlay,
+                onPrev = {
+                    previous(queue, current)?.let { playTrack(it, queue) }
+                },
+                onNext = {
+                    playNext(queue, current, tracks)?.let { playTrack(it, queue) }
+                },
+                onSeek = { seconds ->
+                    NativeAudio.seek(seconds)
+                    position = seconds
+                },
+            )
+        }
+
+        if (settingsOpen) {
+            SettingsDialog(
+                trackCount = tracks.size,
+                audioAvailable = NativeAudio.available,
+                onClose = { settingsOpen = false },
+                onFiles = {
+                    settingsOpen = false
+                    chooseFiles()?.let(::importFiles)
+                },
+                onFolder = {
+                    settingsOpen = false
+                    chooseFolder()?.let(::importFolder)
+                },
+                onClear = {
+                    tracks.clear()
+                    current = null
+                    playing = false
+                    NativeAudio.stop()
+                    LibraryStore.save(tracks)
+                    settingsOpen = false
+                },
+            )
+        }
+
+        error?.let { message ->
+            AlertDialog(
+                onDismissRequest = { error = null },
+                confirmButton = {
+                    TextButton(onClick = { error = null }) { Text("Закрыть") }
+                },
+                title = { Text("Lumen") },
+                text = { Text(message) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TopBar(
+    mode: Mode,
+    onMenu: () -> Unit,
+    onSettings: () -> Unit,
+    onImport: () -> Unit,
+    onSearch: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(70.dp).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onMenu) {
+            Icon(Icons.Rounded.Menu, contentDescription = "Меню", tint = Paper)
+        }
+        Spacer(Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LumenMark(18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = mode.title(),
+                color = Paper,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.SansSerif,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = onSearch) {
+            Icon(Icons.Rounded.Search, contentDescription = "Поиск", tint = Muted)
+        }
+        IconButton(onClick = onImport) {
+            Icon(Icons.Rounded.Add, contentDescription = "Добавить", tint = Paper)
+        }
+        IconButton(onClick = onSettings) {
+            Icon(Icons.Rounded.Settings, contentDescription = "Настройки", tint = Muted)
+        }
+    }
+}
+
+@Composable
+private fun LumenMark(size: Dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val path = Path().apply {
+            moveTo(w / 2f, h * 0.06f)
+            cubicTo(w * 0.53f, h * 0.36f, w * 0.64f, h * 0.47f, w * 0.94f, h / 2f)
+            cubicTo(w * 0.64f, h * 0.53f, w * 0.53f, h * 0.64f, w / 2f, h * 0.94f)
+            cubicTo(w * 0.47f, h * 0.64f, w * 0.36f, h * 0.53f, w * 0.06f, h / 2f)
+            cubicTo(w * 0.36f, h * 0.47f, w * 0.47f, h * 0.36f, w / 2f, h * 0.06f)
+            close()
+        }
+        drawPath(path, Paper)
+    }
+}
+
+@Composable
+private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
+    TextField(
+        value = query,
+        onValueChange = onQuery,
+        modifier = modifier.fillMaxWidth().height(52.dp),
+        singleLine = true,
+        placeholder = { Text("Найти в своей музыке", color = Color(0xFF6B6B6B)) },
+        leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
+        shape = RoundedCornerShape(16.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Panel,
+            unfocusedContainerColor = Panel,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedTextColor = Paper,
+            unfocusedTextColor = Paper,
+            cursorColor = Paper,
+        ),
+    )
+}
+
+@Composable
+private fun TrackRow(row: LibraryRow, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val bg by animateColorAsState(if (hovered) Color(0xFF111111) else Color.Transparent)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(bg)
+            .hoverable(interaction)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Artwork(row.track, size = 52.dp, corner = 10.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                row.title,
+                color = Paper,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                row.subtitle,
+                color = Muted,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(formatTime(row.durationMs.toDouble()), color = Color(0xFF666666), fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun Artwork(track: Track?, size: Dp, corner: Dp = 12.dp) {
+    val bytes = track?.artBytes
+    val bitmap = remember(bytes) {
+        bytes?.let { runCatching { SkiaImage.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
+    }
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(corner)).background(
+            Brush.linearGradient(listOf(Color(0xFF2A2A2A), Color(0xFF0B0B0B)))
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (bitmap != null) {
+            Image(bitmap, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Text(
+                text = track?.title?.trim()?.firstOrNull()?.uppercaseChar()?.toString() ?: "L",
+                color = Paper,
+                fontSize = (size.value * 0.34f).sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiniPlayer(
+    track: Track,
+    playing: Boolean,
+    position: Double,
+    duration: Double,
+    onToggle: () -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().height(76.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Panel)
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Artwork(track, 52.dp, 9.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(track.title, color = Paper, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(track.displaySubtitle(), color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = onToggle) {
+                Icon(
+                    if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    tint = Ink,
+                    modifier = Modifier.size(36.dp).clip(CircleShape).background(Paper).padding(7.dp),
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFF202020))) {
+            val fraction = if (duration > 0) (position / duration).coerceIn(0.0, 1.0) else 0.0
+            Box(Modifier.fillMaxWidth(fraction.toFloat()).fillMaxHeight().background(Paper))
+        }
+    }
+}
+
+@Composable
+private fun BottomNav(
+    mode: Mode,
+    onMode: (Mode) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.height(64.dp).clip(RoundedCornerShape(32.dp)).background(Panel).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NavItem("Треки", Icons.Rounded.MusicNote, mode == Mode.SONGS) { onMode(Mode.SONGS) }
+        NavItem("Альбомы", Icons.Rounded.Album, mode == Mode.ALBUMS) { onMode(Mode.ALBUMS) }
+        NavItem("Артисты", Icons.Rounded.Person, mode == Mode.ARTISTS) { onMode(Mode.ARTISTS) }
+        NavItem("Медиатека", Icons.Rounded.LibraryMusic, mode == Mode.LIBRARY) { onMode(Mode.LIBRARY) }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.size(52.dp).clip(CircleShape).background(PanelHigh).clickable(onClick = onSearch),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = Paper)
+        }
+    }
+}
+
+@Composable
+private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onClick: () -> Unit) {
+    val bg by animateColorAsState(if (selected) Color(0xFF1E1E1E) else Color.Transparent)
+    Column(
+        Modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(bg).clickable(onClick = onClick).padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = if (selected) Paper else Color(0xFF9A9A9A), modifier = Modifier.size(19.dp))
+        Spacer(Modifier.height(2.dp))
+        Text(label, color = if (selected) Paper else Color(0xFF9A9A9A), fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun EmptyState(hasTracks: Boolean, onImport: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("LUMEN", color = Color(0x14FFFFFF), fontSize = 64.sp, fontWeight = FontWeight.Medium, letterSpacing = 8.sp)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            if (hasTracks) "Ничего не найдено" else "Здесь будет твоя музыка",
+            color = Paper,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (hasTracks) "Попробуй другой запрос" else "MP3 · FLAC · WAV · OGG",
+            color = Muted,
+            fontSize = 12.sp,
+            letterSpacing = 1.5.sp,
+        )
+        if (!hasTracks) {
+            Spacer(Modifier.height(22.dp))
+            Button(
+                onClick = onImport,
+                colors = ButtonDefaults.buttonColors(containerColor = Paper, contentColor = Ink),
+                shape = RoundedCornerShape(24.dp),
+            ) { Text("Добавить треки", fontWeight = FontWeight.Medium) }
+        }
+    }
+}
+
+@Composable
+private fun FullPlayer(
+    track: Track,
+    playing: Boolean,
+    position: Double,
+    duration: Double,
+    onClose: () -> Unit,
+    onToggle: () -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Double) -> Unit,
+) {
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFF2A2722), Color(0xFF0A0A0A), Ink))
+        )
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Rounded.ArrowBack, null, tint = Paper)
+                }
+                Spacer(Modifier.weight(1f))
+                Text("СЕЙЧАС ИГРАЕТ", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(48.dp))
+            }
+            Spacer(Modifier.height(18.dp))
+            Artwork(track, 360.dp, 24.dp)
+            Spacer(Modifier.height(30.dp))
+            Text(
+                track.title,
+                color = Paper,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                track.displaySubtitle(),
+                color = Muted,
+                fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
+            Spacer(Modifier.height(24.dp))
+            var dragging by remember { mutableStateOf(false) }
+            var local by remember(position) { mutableStateOf(position) }
+            Slider(
+                value = if (dragging) local.toFloat() else position.toFloat(),
+                onValueChange = { dragging = true; local = it.toDouble() },
+                onValueChangeFinished = { dragging = false; onSeek(local) },
+                valueRange = 0f..(duration.toFloat().coerceAtLeast(1f)),
+                colors = SliderDefaults.colors(
+                    thumbColor = Paper,
+                    activeTrackColor = Paper,
+                    inactiveTrackColor = Color(0xFF333333),
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatTime((if (dragging) local else position) * 1000), color = Muted, fontSize = 11.sp)
+                Text(formatTime(duration * 1000), color = Muted, fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                IconButton(onClick = onPrev) { Icon(Icons.Rounded.SkipPrevious, null, tint = Paper, modifier = Modifier.size(30.dp)) }
+                Spacer(Modifier.width(26.dp))
+                Box(
+                    Modifier.size(66.dp).clip(CircleShape).background(Paper).clickable(onClick = onToggle),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Ink, modifier = Modifier.size(32.dp))
+                }
+                Spacer(Modifier.width(26.dp))
+                IconButton(onClick = onNext) { Icon(Icons.Rounded.SkipNext, null, tint = Paper, modifier = Modifier.size(30.dp)) }
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(track.album.ifBlank { "Локальный файл" }, color = Color(0xFF5C5C5C), fontSize = 10.sp, letterSpacing = 1.sp)
+        }
+    }
+}
+
+@Composable
+private fun SettingsDialog(
+    trackCount: Int,
+    audioAvailable: Boolean,
+    onClose: () -> Unit,
+    onFiles: () -> Unit,
+    onFolder: () -> Unit,
+    onClear: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Panel,
+        titleContentColor = Paper,
+        textContentColor = Muted,
+        title = { Text("Lumen 1.7.0") },
+        text = {
+            Column {
+                Text("Треков в библиотеке: $trackCount", color = Muted)
+                Text(if (audioAvailable) "Аудиодвижок: WASAPI / miniaudio" else "Аудиодвижок недоступен", color = Muted)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedAction("Файлы", Icons.Rounded.FolderOpen, onFiles)
+                    OutlinedAction("Папка", Icons.Rounded.Add, onFolder)
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedAction("Очистить", Icons.Rounded.Delete, onClear)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Закрыть", color = Paper) } },
+    )
+}
+
+@Composable
+private fun OutlinedAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = Paper),
+    ) {
+        Icon(icon, null, modifier = Modifier.size(17.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label)
+    }
+}
+
+private fun Mode.title(): String = when (this) {
+    Mode.SONGS -> "Треки"
+    Mode.ALBUMS -> "Альбомы"
+    Mode.ARTISTS -> "Артисты"
+    Mode.LIBRARY -> "Медиатека"
+}
+
+private fun buildRows(mode: Mode, tracks: List<Track>): List<LibraryRow> = when (mode) {
+    Mode.SONGS, Mode.LIBRARY -> tracks.map {
+        LibraryRow(it, it.title, it.displaySubtitle(), it.durationMs, tracks)
+    }
+    Mode.ALBUMS -> tracks.groupBy { it.album.ifBlank { "Без альбома" } }.map { (album, items) ->
+        LibraryRow(items.first(), album, "${items.first().artist} · ${items.size} треков", items.sumOf { it.durationMs }, items)
+    }
+    Mode.ARTISTS -> tracks.groupBy { it.artist }.map { (artist, items) ->
+        LibraryRow(items.first(), artist, "${items.size} треков", items.sumOf { it.durationMs }, items)
+    }
+}
+
+private fun playNext(queue: List<Track>, current: Track?, all: List<Track>): Track? {
+    val list = queue.ifEmpty { all }
+    if (list.isEmpty()) return null
+    val index = list.indexOfFirst { it.path == current?.path }
+    return list[(index + 1).mod(list.size)]
+}
+
+private fun previous(queue: List<Track>, current: Track?): Track? {
+    if (queue.isEmpty()) return null
+    val index = queue.indexOfFirst { it.path == current?.path }
+    return queue[(index - 1 + queue.size).mod(queue.size)]
+}
+
+private fun formatTime(ms: Double): String {
+    val total = (ms / 1000.0).roundToInt().coerceAtLeast(0)
+    return "%d:%02d".format(total / 60, total % 60)
+}
+
+private fun chooseFiles(): List<File>? {
+    val dialog = FileDialog(null as Frame?, "Добавить музыку", FileDialog.LOAD)
+    dialog.isMultipleMode = true
+    dialog.setFilenameFilter { _, name ->
+        name.substringAfterLast('.', "").lowercase() in LibraryStore.AUDIO_EXTENSIONS
+    }
+    dialog.isVisible = true
+    return dialog.files?.toList()?.takeIf { it.isNotEmpty() }
+}
+
+private fun chooseFolder(): File? {
+    val chooser = JFileChooser()
+    chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+    chooser.dialogTitle = "Добавить папку с музыкой"
+    return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
+}
