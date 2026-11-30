@@ -1,4 +1,4 @@
-# Lumen Platform — архитектура мультиязычного сервиса
+﻿# Lumen Platform — архитектура мультиязычного сервиса
 
 > Статус: **предложение, не финальное решение**. Код не генерируется до подтверждения архитектуры.
 > Дата: 2026-11-30.
@@ -544,6 +544,7 @@ apps/web/
 ## 10. Статус реализации
 
 - **Готово:** `services/connectors` (Go) — SoundCloud, Internet Archive, Apple previews; `/healthz`, `/readyz`, `/metrics`, `/v1/search`; OpenAPI, Dockerfile, unit-тесты. Проверено живым запросом: `nujabes`, по 3 результата от каждого провайдера.
-- **Следующий шаг:** `services/bff` (Node.js/TypeScript), который подключит connectors к текущему клиенту и даст фичефлаг/fallback.
+- **Готово:** `services/bff` (Node.js/TypeScript) — `/v1/search`, `/healthz`, `/readyz`, `/metrics`, CORS, request id, таймауты и отображение ошибок upstream в 502/504. Проверено live: BFF → connectors, `nujabes` → 6 результатов, по 2 от каждого провайдера.
+- **Следующий шаг:** Java `catalog-service` + PostgreSQL/OpenSearch, затем подключение BFF к клиенту через фичефлаг.
 - **Отложено:** рекомендации, Kafka/Flink/ClickHouse и Airflow — не включаем, пока нет реальной необходимости и согласия на сбор плейбек-событий.
 - **Репозиторий:** monorepo в `Monadei/lumen-music`, каталог `services/`.

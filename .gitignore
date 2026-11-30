@@ -30,3 +30,9 @@ desktop.ini
 **/bin/
 *.test
 coverage.out
+# Node build output
+**/node_modules/
+**/dist/
+**/coverage/
+.env
+.env.*
