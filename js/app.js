@@ -992,6 +992,10 @@
   }
 
   function navigateBack() {
+    if (state.screen === "catalog" && state.catalogStatus !== "idle") {
+      resetCatalogSearch();
+      return true;
+    }
     const previous = screenHistory.pop();
     if (previous && previous !== state.screen) {
       screenForward.push(state.screen);
@@ -2994,6 +2998,8 @@
         ? `«${state.catalogQuery}»`
         : sourceTitles[state.catalogSource] || "Поиск";
     }
+    const catalogBack = $("#catalog-back");
+    if (catalogBack) catalogBack.hidden = state.catalogStatus === "idle";
     if (state.catalogStatus === "idle") {
       if (count) count.textContent = "";
       renderCatalogState("idle");
@@ -8084,8 +8090,7 @@
       renderProfileScreen();
     });
     $("#desktop-back")?.addEventListener("click", () => {
-      if (!screenHistory.length) return;
-      navigateBack();
+      if (!navigateBack()) return;
     });
     $("#desktop-forward")?.addEventListener("click", () => {
       const next = screenForward.pop();
@@ -8203,6 +8208,7 @@
       resetCatalogSearch();
       $("#catalog-search")?.focus();
     });
+    $("#catalog-back")?.addEventListener("click", () => resetCatalogSearch());
     $("#catalog-more")?.addEventListener("click", loadMoreCatalog);
     $("#catalog-state")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-catalog-source]");

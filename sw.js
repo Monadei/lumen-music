@@ -1,6 +1,6 @@
 ﻿/* Lumen · service worker: network-first with offline fallback */
-const CACHE_NAME = "lumen-shell-v40";
-const V = "20261130.4";
+const CACHE_NAME = "lumen-shell-v41";
+const V = "20261130.5";
 const SHELL = [
   "./",
   "./index.html",
