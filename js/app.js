@@ -1914,6 +1914,8 @@
         : track.source === "audius"
           ? "ПОЛНЫЙ"
           : (track.format || "AUDIO");
+    const subtitle = trackSubtitle(track);
+    const video = track.source === "youtube" || Boolean(track.videoId) || /\bвидео\b/i.test(subtitle);
     return `<div class="track-row${current ? " is-current" : ""}${external ? " is-external" : ""}" data-track-id="${escapeHtml(track.id)}">
       <button class="track-art" type="button" data-action="play" aria-label="${external ? "Открыть" : "Играть"} ${escapeHtml(track.title)}">
         ${coverMarkup(track.cover, track.title, track.artist)}
@@ -1921,7 +1923,11 @@
       </button>
       <button class="track-copy" type="button" data-action="play" aria-label="${external ? "Открыть" : "Играть"} ${escapeHtml(track.title)} — ${escapeHtml(track.artist)}">
         <span class="track-title"><span>${escapeHtml(track.title)}</span><span class="track-format${external ? " track-format--source" : ""}">${escapeHtml(source)}</span></span>
-        <span class="track-sub">${escapeHtml(trackSubtitle(track))}</span>
+        <span class="track-sub">
+          <span class="track-sub__down" aria-hidden="true">${icon("download_done")}</span>
+          ${video ? `<span class="track-sub__video" aria-hidden="true">${icon("smart_display")}</span>` : ""}
+          <span class="track-sub__text">${escapeHtml(subtitle)}</span>
+        </span>
       </button>
       <span class="track-duration">${track.duration ? formatTime(track.duration) : external ? "" : formatTime(0)}</span>
       <button class="track-action${liked ? " is-liked" : ""}" type="button" data-action="favorite" aria-label="${liked ? "Убрать из избранного" : "В избранное"}" aria-pressed="${liked}">
@@ -2290,8 +2296,8 @@
     }
     const heroText = $("#favorite-hero-text");
     const heroTitle = $("#favorite-hero-title");
-    if (heroTitle) heroTitle.textContent = tracks.length ? "Твоя подборка" : "Здесь будет любимое";
-    if (heroText) heroText.textContent = tracks.length ? "Слушай всё подряд без лишних касаний" : "Отмечай треки сердечком — они появятся здесь";
+    if (heroTitle) heroTitle.textContent = tracks.length ? "Любимые треки" : "Здесь будет любимое";
+    if (heroText) heroText.textContent = tracks.length ? "Все треки, которые ты отметил сердечком" : "Отмечай треки сердечком — они появятся здесь";
     const heroArt = $("#favorite-hero-art");
     if (heroArt) {
       const covers = tracks.slice(0, 3).map((track) => track.cover || PLACEHOLDER);

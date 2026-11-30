@@ -1,4 +1,4 @@
-﻿# Lumen 1.6.2 — музыкальный плеер для Android и Windows
+﻿# Lumen 1.6.3 — музыкальный плеер для Android и Windows
 
 [![GitHub release](https://img.shields.io/github/v/release/Monadei/lumen-music)](https://github.com/Monadei/lumen-music/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Android-1f1f1f)](https://github.com/Monadei/lumen-music)
@@ -10,17 +10,17 @@ Lumen — личный плеер с характером Spotify: чёрный 
 
 ## Скачать
 
-Готовые сборки лежат в [GitHub Releases](https://github.com/Monadei/lumen-music/releases/tag/v1.6.2):
+Готовые сборки лежат в [GitHub Releases](https://github.com/Monadei/lumen-music/releases/tag/v1.6.3):
 
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| [Lumen-1.6.2-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.6.2/Lumen-1.6.2-Setup.exe) | установщик для Windows | 9,0 МБ | `23283ed3a927754f3af2a9af11c4ce1f61b018c06c3670f5254c785aff4223fb` |
-| [Lumen-1.6.2-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.6.2/Lumen-1.6.2-portable.zip) | портативная версия для Windows | 6,4 МБ | `5fc7ba6c141a219beacad2167402d19e873f6e73c2d2f930cd6a45e78427e40a` |
-| [Lumen-1.6.2.apk](https://github.com/Monadei/lumen-music/releases/download/v1.6.2/Lumen-1.6.2.apk) | приложение для Android | 6,9 МБ | `be992ae238a0510c38772ad3b2c07188f389abb7a7d392ce6be77f7bab61fe26` |
+| [Lumen-1.6.3-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.6.3/Lumen-1.6.3-Setup.exe) | установщик для Windows | 9,0 МБ | `122e642123c72cfd28b6e3e1bac9107884cd6274122066597080a832284177b1` |
+| [Lumen-1.6.3-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.6.3/Lumen-1.6.3-portable.zip) | портативная версия для Windows | 6,4 МБ | `aa23f54fc23379b68e961ec4bd4b260cab61a89244b561157997537d803935d8` |
+| [Lumen-1.6.3.apk](https://github.com/Monadei/lumen-music/releases/download/v1.6.3/Lumen-1.6.3.apk) | приложение для Android | 6,9 МБ | `768bcf0eeb28e76341287030635295e61750a04a3a27f025de32aa64c3569568` |
 
-Контрольные суммы — в [SHA256.txt](https://github.com/Monadei/lumen-music/releases/download/v1.6.2/SHA256.txt), краткая инструкция — в `dist/README.txt`.
+Контрольные суммы — в [SHA256.txt](https://github.com/Monadei/lumen-music/releases/download/v1.6.3/SHA256.txt), краткая инструкция — в `dist/README.txt`.
 
-## Что нового в 1.6.2
+## Что нового в 1.6.3
 
 - **Один поиск вместо семи вкладок.** Убраны карточки источников, фильтры
   «Все / Полные / Архив» и лишние чипы. Один запрос уходит параллельно в
@@ -87,7 +87,7 @@ Lumen — личный плеер с характером Spotify: чёрный 
   поток перед включением и автоматически переключается на превью Apple Music
   или версию из Internet Archive, не оставляя плеер на замершем кадре.
 - **Audius** в этом регионе отвечает `403` на все запросы, поэтому в
-  едином поиске 1.6.2 его нет. Плеер и остальные функции от этого не зависят.
+  едином поиске 1.6.3 его нет. Плеер и остальные функции от этого не зависят.
 - **Spotify** не отдаёт полный поток без авторизации и блокируется в регионе,
   поэтому удалён из интерфейса: его нет ни в поиске, ни в добавлении по ссылке.
 - **Совместное радио** использует ntfy.sh для обмена WebRTC-описаниями.

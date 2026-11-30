@@ -1519,3 +1519,127 @@ html body:not(.glass-on) .tabbar {
   background: rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(8px);
 }
+
+/* Spotify-style track rows ------------------------------------------------ */
+
+.track-row {
+  gap: 12px;
+  min-height: 64px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.track-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.track-row.is-current {
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+.track-row .track-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.track-row .track-title {
+  gap: 0;
+}
+
+.track-row .track-title > span:first-child {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.track-row.is-current .track-title > span:first-child {
+  color: var(--sp-green);
+  font-weight: 600;
+}
+
+.track-row .track-format {
+  display: none;
+}
+
+.track-row .track-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--sp-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.track-sub__down,
+.track-sub__video {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.track-sub__down {
+  color: var(--sp-green);
+}
+
+.track-sub__video {
+  color: var(--sp-muted);
+}
+
+.track-sub__down .material-symbols-rounded,
+.track-sub__video .material-symbols-rounded {
+  font-size: 14px;
+  font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+}
+
+.track-sub__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-row .track-duration {
+  margin-left: 4px;
+  color: var(--sp-muted);
+  font-size: 12px;
+}
+
+.track-row .track-action[data-action="favorite"] {
+  display: none;
+}
+
+.track-row .track-menu-btn {
+  color: var(--sp-muted);
+  opacity: 0.75;
+}
+
+.track-row:hover .track-menu-btn,
+.track-row.is-current .track-menu-btn {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .track-row .track-duration {
+    display: none;
+  }
+
+  .track-row {
+    gap: 10px;
+    min-height: 62px;
+    padding: 5px 4px;
+  }
+
+  .track-row .track-art {
+    width: 48px;
+    height: 48px;
+  }
+
+  .track-row .track-title > span:first-child {
+    font-size: 14.5px;
+  }
+}
