@@ -2,7 +2,7 @@
 
 **Lumen** — локальный музыкальный плеер. В репозитории две рабочие версии:
 
-- **Android** — полный движок MusicBeat, переименованный в Lumen;
+- **Android** — мобильный Lumen;
 - **Windows** — отдельный нативный клиент на Kotlin + Compose Desktop
   с аудиодвижком WASAPI/miniaudio.
 
@@ -10,18 +10,18 @@
 
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `212edcbb8f6069d741197ff824c109bdbfa78ba4131f6b61a61e033f078a11c4` |
-| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | Lumen для Windows, portable | 93,3 МБ | `63627c4ae471a9d46e498b424a52b30c3e6291637398fd1d3da46454e3640a64` |
+| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `d1fdc837e877549bbbb018bb7df66bbd7d7cb6d6a7c125c843e89de3fc49ccbf` |
+| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | Lumen для Windows, portable | 93,3 МБ | `16216af0f00798ae5fb03d590140cf9629b47102f3e4570cff3f58c5f625b274` |
 
 Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
 
 ## Android
 
-Полный MusicBeat-движок: локальная библиотека, Hi-Res, теги, тексты,
-эквалайзер, Liquid Glass, Songs / Albums / Artists / Library, поиск,
-фоновое воспроизведение.
+Lumen Android: локальная библиотека, Hi-Res, теги, тексты, эквалайзер,
+Liquid Glass, Songs / Albums / Artists / Library, поиск, фоновое
+воспроизведение.
 
-Исходники: [`apps/musicbeat-fork`](apps/musicbeat-fork).
+Исходники: [`apps/lumen-android`](apps/lumen-android).
 
 ## Windows
 
@@ -48,5 +48,5 @@
 
 ## Лицензия
 
-Android-часть — форк MusicBeat / BitChord под **GPL-3.0**. Полный текст —
-[`LICENSE`](LICENSE). Windows-клиент использует тот же бренд Lumen.
+Android-часть распространяется под **GPL-3.0**. Полный текст — [`LICENSE`](LICENSE),
+сведения об авторах — [`NOTICE`](apps/lumen-android/NOTICE).

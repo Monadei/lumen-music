@@ -1,0 +1,1580 @@
+package com.lumen.android.ui.screens
+
+import android.content.Context
+import android.content.Intent
+import android.media.audiofx.AudioEffect
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOff
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FolderSpecial
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.FilterAlt
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.MusicOff
+import androidx.compose.material.icons.rounded.MotionPhotosOff
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.SmartDisplay
+import androidx.compose.material.icons.rounded.SurroundSound
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ViewStream
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.Waves
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.OutlinedTextField
+import com.lumen.android.feature.localmusic.domain.model.LocalFolder
+import com.lumen.android.feature.localmusic.ui.components.BlacklistedFoldersSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.SingletonImageLoader
+import coil3.compose.AsyncImage
+import com.lumen.android.ui.components.isGlassSupported
+import com.lumen.android.ui.components.languageDisplayNameRes
+import com.lumen.android.ui.components.thumbnailBorder
+import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.performance.resolvePerformanceRefreshRate
+import com.lumen.android.ui.performance.supportedPerformanceRefreshRates
+import com.lumen.android.data.model.Account
+import com.lumen.android.data.LocalMediaRepository
+import com.lumen.android.data.scrobbling.LastFM
+import com.lumen.android.data.settings.AppSettings
+import com.lumen.android.data.settings.OutputPcmMode
+import com.lumen.android.playback.AudioOutputStatus
+import com.lumen.android.R
+import com.lumen.android.data.settings.ThemeMode
+import com.lumen.android.data.stats.Backup
+import com.lumen.android.ui.player.fullBleedArtworkAvailable
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/**
+ * Grouped settings, in the shape phones have taught people to expect: inset
+ * cards of rows, a leading glyph per row, the current value on the right, and a
+ * plain-language footer under any group whose effect isn't obvious from its
+ * title. Anything with more than two choices opens a sheet rather than pushing
+ * a row of chips into the layout.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    /** The window's width, for the gates that depend on it. */
+    windowWidth: Dp,
+    onOpenReplay: () -> Unit,
+    onLyricsSources: () -> Unit,
+    onAppLanguage: () -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+
+    val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
+    val doubleTapToSeek by AppSettings.doubleTapToSeek.collectAsStateWithLifecycle()
+    val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
+    val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
+    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+    val classicNavBar by AppSettings.classicNavBar.collectAsStateWithLifecycle()
+    val hideNavBarLabels by AppSettings.hideNavigationBarLabels.collectAsStateWithLifecycle()
+    val liquidGlassSupported = isGlassSupported()
+    val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
+    val fullBleedArtwork by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
+    val legacyMeshGradient by AppSettings.legacyMeshGradient.collectAsStateWithLifecycle()
+    val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
+    val autoEmbedLyrics by AppSettings.autoEmbedLyrics.collectAsStateWithLifecycle()
+    val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
+    val lyricsSourceOrder by AppSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
+    val showLyricsLogs by AppSettings.showLyricsLogs.collectAsStateWithLifecycle()
+    val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
+    val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
+    val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
+    val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
+    val outputStatus by AudioOutputStatus.current.collectAsStateWithLifecycle()
+    val stopOnTaskRemoved by AppSettings.stopOnTaskRemoved.collectAsStateWithLifecycle()
+    val hideVolumeBar by AppSettings.hideVolumeBar.collectAsStateWithLifecycle()
+    val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
+    val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
+    val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
+    val highPerformanceMode by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
+    val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
+    val currentDisplay = LocalView.current.display
+    val supportedRefreshRates = remember(currentDisplay) {
+        currentDisplay.supportedPerformanceRefreshRates()
+    }
+    val selectedPerformanceRefreshRate = remember(currentDisplay, performanceRefreshRate) {
+        currentDisplay.resolvePerformanceRefreshRate(performanceRefreshRate)
+    }
+
+    LaunchedEffect(selectedPerformanceRefreshRate, performanceRefreshRate) {
+        if (selectedPerformanceRefreshRate != performanceRefreshRate) {
+            AppSettings.setPerformanceRefreshRate(selectedPerformanceRefreshRate)
+        }
+    }
+
+    // Scrobbling states
+    val lastfmEnabled by AppSettings.lastfmEnabled.collectAsStateWithLifecycle()
+    val lastfmUsername by AppSettings.lastfmUsername.collectAsStateWithLifecycle()
+    val lastfmSessionKey by AppSettings.lastfmSessionKey.collectAsStateWithLifecycle()
+    val lastfmScrobbleEnabled by AppSettings.lastfmScrobbleEnabled.collectAsStateWithLifecycle()
+    val lastfmNowPlayingEnabled by AppSettings.lastfmNowPlaying.collectAsStateWithLifecycle()
+    val scrobbleMinDuration by AppSettings.scrobbleMinDuration.collectAsStateWithLifecycle()
+    val scrobbleDelayPercent by AppSettings.scrobbleDelayPercent.collectAsStateWithLifecycle()
+    val scrobbleDelaySeconds by AppSettings.scrobbleDelaySeconds.collectAsStateWithLifecycle()
+    val listenBrainzEnabled by AppSettings.listenBrainzEnabled.collectAsStateWithLifecycle()
+    val listenBrainzToken by AppSettings.listenBrainzToken.collectAsStateWithLifecycle()
+
+    val replayGenres by AppSettings.replayGenres.collectAsStateWithLifecycle()
+
+    // What the last export or import did, shown on the row that did it rather
+    // than as a toast: a backup is the one action here whose outcome nobody can
+    // check by looking at the app afterwards. Held per direction, or an import's
+    // result reports itself under the word "Export".
+    var exportStatus by remember { mutableStateOf<String?>(null) }
+    var importStatus by remember { mutableStateOf<String?>(null) }
+    var confirmImport by remember { mutableStateOf(false) }
+    var showPerformanceWarning by remember { mutableStateOf(false) }
+    var showPerformanceConfirmation by remember { mutableStateOf(false) }
+    var showEqualizerSheet by remember { mutableStateOf(false) }
+    var showManageFoldersSheet by remember { mutableStateOf(false) }
+    val manageFoldersSheetState = rememberModalBottomSheetState()
+    var discoveredFolders by remember { mutableStateOf<List<LocalFolder>>(emptyList()) }
+    val backupScope = rememberCoroutineScope()
+
+    LaunchedEffect(showManageFoldersSheet) {
+        if (showManageFoldersSheet) {
+            discoveredFolders = LocalMediaRepository.getAllDiscoveredFolders(context)
+        }
+    }
+
+    val batterySettingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        showPerformanceConfirmation = true
+    }
+    var hasAllFiles by remember { mutableStateOf(LocalMediaRepository.hasAllFilesPermission(context)) }
+    val allFilesSettingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        hasAllFiles = LocalMediaRepository.hasAllFilesPermission(context)
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasAllFiles = LocalMediaRepository.hasAllFilesPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    /**
+     * Both halves go through the system document picker rather than a path of
+     * this app's own choosing. That is what puts the file somewhere the user can
+     * actually find it — Drive, Files, a folder they already back up — and it
+     * means neither direction needs a storage permission, since the grant
+     * arrives with the document they picked.
+     */
+    val exportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { target ->
+        if (target == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            exportStatus = Backup.exportTo(context, target).fold(
+                onSuccess = { summary ->
+                    buildString {
+                        append("Exported ")
+                        val parts = mutableListOf<String>()
+                        if (summary.playlists > 0) parts += "${summary.playlists} ${if (summary.playlists == 1) "playlist" else "playlists"}"
+                        if (summary.favorites > 0) parts += "${summary.favorites} ${if (summary.favorites == 1) "favorite" else "favorites"}"
+                        if (summary.hasEqualizer) parts += "equalizer"
+                        parts += "settings"
+                        if (summary.months > 0) parts += context.countOfMonths(summary.months)
+                        append(parts.joinToString(", "))
+                    }
+                },
+                onFailure = {
+                    context.getString(R.string.export_failed, it.message ?: context.getString(R.string.unknown_error))
+                },
+            )
+        }
+    }
+    val importPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { source ->
+        if (source == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            importStatus = Backup.importFrom(context, source).fold(
+                onSuccess = { summary ->
+                    buildString {
+                        append("Restored ")
+                        val parts = mutableListOf<String>()
+                        if (summary.playlists > 0) parts += "${summary.playlists} ${if (summary.playlists == 1) "playlist" else "playlists"}"
+                        if (summary.favorites > 0) parts += "${summary.favorites} ${if (summary.favorites == 1) "favorite" else "favorites"}"
+                        if (summary.hasEqualizer) parts += "equalizer"
+                        parts += "settings"
+                        if (summary.months > 0) parts += context.countOfMonths(summary.months)
+                        append(parts.joinToString(", "))
+                        if (summary.from.isNotBlank()) append(" from ${summary.from}")
+                    }
+                },
+                onFailure = {
+                    context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
+                },
+            )
+        }
+    }
+    var showListenBrainzTokenDialog by remember { mutableStateOf(false) }
+    var showLastfmLoginDialog by remember { mutableStateOf(false) }
+    val scrobbleScope = rememberCoroutineScope()
+
+    val version = remember(context) {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "1.0"
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(contentPadding),
+    ) {
+        Text(
+            text = stringResource(R.string.settings),
+            style = MaterialTheme.typography.displayLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        )
+
+
+
+        SettingsGroup(header = stringResource(R.string.playback)) {
+            SettingsRow(
+                icon = Icons.Rounded.GraphicEq,
+                title = "Output precision",
+                subtitle = buildString {
+                    append(outputStatus.sink)
+                    append(" · ")
+                    append(outputStatus.deviceName)
+                    (outputStatus.actualSampleRateHz ?: outputStatus.sampleRatesHz.firstOrNull())
+                        ?.let { append(" · ${it / 1000.0} kHz") }
+                    append(" · ")
+                    append(AudioOutputStatus.encodingLabel(outputStatus))
+                },
+            )
+            SegmentedControl(
+                options = OutputPcmMode.entries.map(OutputPcmMode::label),
+                selectedIndex = OutputPcmMode.entries.indexOf(outputPcmMode),
+                onSelect = { AppSettings.setOutputPcmMode(OutputPcmMode.entries[it]) },
+                modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
+            )
+            RowDivider()
+            SettingsSubRow(
+                title = "Prefer USB DAC",
+                checked = preferUsbDac,
+                onCheckedChange = AppSettings::setPreferUsbDac,
+                badge = "Connected".takeIf { outputStatus.isUsb },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.AutoMirrored.Rounded.VolumeOff,
+                title = stringResource(R.string.skip_silence),
+                subtitle = stringResource(R.string.skip_silence_subtitle),
+                trailing = {
+                    Switch(
+                        checked = skipSilence,
+                        onCheckedChange = AppSettings::setSkipSilence,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setSkipSilence(!skipSilence) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.FastForward,
+                title = stringResource(R.string.double_tap_to_seek),
+                subtitle = stringResource(R.string.double_tap_to_seek_subtitle),
+                trailing = {
+                    Switch(
+                        checked = doubleTapToSeek,
+                        onCheckedChange = AppSettings::setDoubleTapToSeek,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setDoubleTapToSeek(!doubleTapToSeek) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.SurroundSound,
+                title = stringResource(R.string.spatial_audio),
+                subtitle = stringResource(R.string.spatial_audio_subtitle),
+                trailing = {
+                    Switch(
+                        checked = spatialAudio,
+                        onCheckedChange = AppSettings::setSpatialAudio,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setSpatialAudio(!spatialAudio) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.Tune,
+                title = stringResource(R.string.equalizer),
+                subtitle = stringResource(R.string.equalizer_subtitle),
+                onClick = { showEqualizerSheet = true },
+            )
+        }
+
+        SettingsGroup(header = stringResource(R.string.appearance)) {
+            SettingsRow(icon = Icons.Rounded.Brightness4, title = stringResource(R.string.theme))
+            SegmentedControl(
+                options = ThemeMode.entries.map { it.localizedLabel() },
+                selectedIndex = ThemeMode.entries.indexOf(theme),
+                onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
+                modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.MotionPhotosOff,
+                title = stringResource(R.string.reduce_animation),
+                subtitle = stringResource(R.string.reduce_animation_subtitle),
+                trailing = {
+                    Switch(
+                        checked = reduceAnimation,
+                        onCheckedChange = AppSettings::setReduceAnimation,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setReduceAnimation(!reduceAnimation) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.BlurOff,
+                title = stringResource(R.string.reduce_dynamic_blur),
+                subtitle = stringResource(R.string.reduce_dynamic_blur_subtitle),
+                trailing = {
+                    Switch(
+                        checked = reduceDynamicBlur,
+                        onCheckedChange = AppSettings::setReduceDynamicBlur,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setReduceDynamicBlur(!reduceDynamicBlur) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.AutoAwesome,
+                title = stringResource(R.string.liquid_glass),
+                subtitle = stringResource(
+                    if (liquidGlassSupported) {
+                        R.string.liquid_glass_subtitle
+                    } else {
+                        R.string.liquid_glass_unavailable
+                    },
+                ),
+                enabled = liquidGlassSupported,
+                trailing = {
+                    Switch(
+                        checked = liquidGlass,
+                        onCheckedChange = AppSettings::setLiquidGlass,
+                        enabled = liquidGlassSupported,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setLiquidGlass(!liquidGlass) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.ViewStream,
+                title = stringResource(R.string.classic_nav_bar),
+                subtitle = stringResource(R.string.classic_nav_bar_subtitle),
+                trailing = {
+                    Switch(
+                        checked = classicNavBar,
+                        onCheckedChange = AppSettings::setClassicNavBar,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setClassicNavBar(!classicNavBar) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.LocalOffer,
+                title = stringResource(R.string.hide_nav_bar_labels),
+                subtitle = stringResource(R.string.hide_nav_bar_labels_subtitle),
+                trailing = {
+                    Switch(
+                        checked = hideNavBarLabels,
+                        onCheckedChange = AppSettings::setHideNavigationBarLabels,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setHideNavigationBarLabels(!hideNavBarLabels) },
+            )
+            RowDivider()
+            // Left out where the player won't honour it: a window too wide for
+            // the player to fill and too narrow to stand a page beside it keeps
+            // the sleeve either way. A docked pane is a phone's width, so it does
+            // honour it — see [fullBleedArtworkAvailable].
+            if (fullBleedArtworkAvailable(windowWidth)) {
+                SettingsRow(
+                    icon = Icons.Rounded.Fullscreen,
+                    title = stringResource(R.string.full_screen_cover_art),
+                    subtitle = stringResource(R.string.full_screen_cover_art_subtitle),
+                    trailing = {
+                        Switch(
+                            checked = fullBleedArtwork,
+                            onCheckedChange = AppSettings::setFullBleedArtwork,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setFullBleedArtwork(!fullBleedArtwork) },
+                )
+                RowDivider()
+            }
+            SettingsRow(
+                icon = Icons.Rounded.Gradient,
+                title = stringResource(R.string.legacy_mesh_gradient),
+                subtitle = stringResource(R.string.legacy_mesh_gradient_subtitle),
+                trailing = {
+                    Switch(
+                        checked = legacyMeshGradient,
+                        onCheckedChange = AppSettings::setLegacyMeshGradient,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setLegacyMeshGradient(!legacyMeshGradient) },
+            )
+
+            RowDivider()
+            SettingsRow(
+                icon = Icons.AutoMirrored.Rounded.Notes,
+                title = stringResource(R.string.synced_lyrics),
+                subtitle = stringResource(R.string.synced_lyrics_subtitle),
+                trailing = {
+                    Switch(
+                        checked = syncedLyrics,
+                        onCheckedChange = AppSettings::setSyncedLyrics,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setSyncedLyrics(!syncedLyrics) },
+            )
+            // Nothing to choose between while the feature is off, and the
+            // sources are third-party services being reached on the user's
+            // connection — which is the part worth being able to narrow.
+            if (syncedLyrics) {
+                RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.BlurOn,
+                title = "Blur unfocused lyrics",
+                subtitle = "Keeps the spotlight on the current line",
+                    trailing = {
+                        Switch(
+                            checked = lyricsBlur,
+                            onCheckedChange = AppSettings::setLyricsBlur,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setLyricsBlur(!lyricsBlur) },
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.FileDownload,
+                    title = "Auto-embed lyrics into audio files",
+                    subtitle = "Automatically writes online lyrics into local music files when played",
+                    trailing = {
+                        Switch(
+                            checked = autoEmbedLyrics,
+                            onCheckedChange = AppSettings::setAutoEmbedLyrics,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    },
+                    onClick = { AppSettings.setAutoEmbedLyrics(!autoEmbedLyrics) },
+                )
+                RowDivider()
+                SettingsRow(
+                    icon = Icons.Rounded.Language,
+                    title = stringResource(R.string.lyrics_sources),
+                    subtitle = lyricsSourceOrder
+                        .filter { it in lyricsSources }
+                        .joinToString(", ") { it.label }
+                        .ifEmpty { stringResource(R.string.no_lyrics_sources_enabled) },
+                    trailing = { Chevron() },
+                    onClick = onLyricsSources,
+                )
+            }
+        }
+
+        SettingsGroup(header = stringResource(R.string.performance)) {
+            SettingsRow(
+                icon = BitChordIcons.Performance,
+                title = stringResource(R.string.high_performance_mode),
+                subtitle = if (highPerformanceMode) {
+                    stringResource(R.string.high_performance_active, selectedPerformanceRefreshRate)
+                } else {
+                    stringResource(R.string.high_performance_subtitle)
+                },
+                badge = stringResource(R.string.beta),
+                trailing = {
+                    Switch(
+                        checked = highPerformanceMode,
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                showPerformanceWarning = true
+                            } else {
+                                AppSettings.setHighPerformanceMode(false)
+                            }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = {
+                    if (highPerformanceMode) {
+                        AppSettings.setHighPerformanceMode(false)
+                    } else {
+                        showPerformanceWarning = true
+                    }
+                },
+            )
+            if (highPerformanceMode) {
+                RowDivider()
+                SettingsRow(
+                    icon = BitChordIcons.FrameRate,
+                    title = stringResource(R.string.refresh_rate),
+                )
+                SegmentedControl(
+                    options = supportedRefreshRates.map { "$it Hz" },
+                    selectedIndex = supportedRefreshRates.indexOf(selectedPerformanceRefreshRate),
+                    onSelect = { index ->
+                        AppSettings.setPerformanceRefreshRate(supportedRefreshRates[index])
+                    },
+                    modifier = Modifier.padding(
+                        start = TEXT_INSET,
+                        end = ROW_INSET,
+                        bottom = 14.dp,
+                    ),
+                )
+            }
+        }
+
+        SettingsGroup(header = stringResource(R.string.local_music)) {
+            SettingsRow(
+                icon = Icons.Rounded.Folder,
+                title = stringResource(R.string.music_folders),
+                subtitle = stringResource(R.string.music_folders_subtitle),
+                trailing = { Chevron() },
+                onClick = { showManageFoldersSheet = true },
+            )
+            RowDivider()
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                SettingsRow(
+                    icon = Icons.Rounded.FolderSpecial,
+                    title = "All files access",
+                    subtitle = if (hasAllFiles) {
+                        "Granted — tags and lyrics are edited directly without prompts"
+                    } else {
+                        "Grant access to edit tags and embed lyrics without system prompts"
+                    },
+                    trailing = {
+                        if (hasAllFiles) {
+                            Icon(
+                                Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        } else {
+                            Chevron()
+                        }
+                    },
+                    onClick = {
+                        runCatching {
+                            allFilesSettingsLauncher.launch(LocalMediaRepository.createAllFilesAccessIntent(context))
+                        }.onFailure {
+                            LocalMediaRepository.requestAllFilesAccess(context)
+                        }
+                    },
+                )
+                RowDivider()
+            }
+            SettingsRow(
+                icon = Icons.Rounded.FilterAlt,
+                title = stringResource(R.string.filter_non_music_audio),
+                subtitle = stringResource(R.string.filter_non_music_audio_subtitle),
+                trailing = {
+                    Switch(
+                        checked = filterNonMusicAudio,
+                        onCheckedChange = AppSettings::setFilterNonMusicAudio,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setFilterNonMusicAudio(!filterNonMusicAudio) },
+            )
+        }
+
+        SettingsGroup(header = stringResource(R.string.storage)) {
+            SettingsRow(
+                icon = Icons.Rounded.DeleteSweep,
+                title = stringResource(R.string.clear_image_cache),
+                subtitle = stringResource(R.string.clear_image_cache_subtitle),
+                onClick = {
+                    val loader = SingletonImageLoader.get(context)
+                    loader.memoryCache?.clear()
+                    loader.diskCache?.clear()
+                    Toast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+
+        SettingsGroup(header = stringResource(R.string.your_data)) {
+            SettingsRow(
+                icon = Icons.Rounded.BarChart,
+                title = stringResource(R.string.replay),
+                subtitle = stringResource(R.string.replay_subtitle),
+                onClick = onOpenReplay,
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.LocalOffer,
+                title = stringResource(R.string.work_out_genres),
+                subtitle = if (replayGenres) {
+                    stringResource(R.string.replay_genres_enabled_subtitle)
+                } else {
+                    stringResource(R.string.replay_genres_disabled_subtitle)
+                },
+                trailing = {
+                    Switch(
+                        checked = replayGenres,
+                        onCheckedChange = AppSettings::setReplayGenres,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setReplayGenres(!replayGenres) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.FileUpload,
+                title = stringResource(R.string.export_data),
+                subtitle = exportStatus ?: stringResource(R.string.export_data_subtitle),
+                onClick = { exportPicker.launch(Backup.suggestedName()) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.FileDownload,
+                title = stringResource(R.string.import_data),
+                subtitle = importStatus ?: stringResource(R.string.import_data_subtitle),
+                onClick = { confirmImport = true },
+            )
+        }
+
+        SettingsGroup(
+            header = stringResource(R.string.miscellaneous),
+            footer = stringResource(R.string.miscellaneous_footer),
+        ) {
+            SettingsRow(
+                icon = Icons.Rounded.PlaylistPlay,
+                title = stringResource(R.string.play_next_on_swipe),
+                subtitle = if (swipeToPlayNext) {
+                    stringResource(R.string.swipe_plays_next)
+                } else {
+                    stringResource(R.string.swipe_adds_to_queue)
+                },
+                trailing = {
+                    Switch(
+                        checked = swipeToPlayNext,
+                        onCheckedChange = AppSettings::setSwipeToPlayNext,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setSwipeToPlayNext(!swipeToPlayNext) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.History,
+                title = stringResource(R.string.dont_repeat_songs),
+                subtitle = stringResource(R.string.dont_repeat_songs_subtitle),
+                trailing = {
+                    Switch(
+                        checked = dontRepeatSuggestions,
+                        onCheckedChange = AppSettings::setDontRepeatSuggestions,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setDontRepeatSuggestions(!dontRepeatSuggestions) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.MusicOff,
+                title = stringResource(R.string.stop_music_on_close),
+                subtitle = stringResource(R.string.stop_music_on_close_subtitle),
+                trailing = {
+                    Switch(
+                        checked = stopOnTaskRemoved,
+                        onCheckedChange = AppSettings::setStopOnTaskRemoved,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setStopOnTaskRemoved(!stopOnTaskRemoved) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.VolumeOff,
+                title = stringResource(R.string.hide_volume_bar),
+                subtitle = stringResource(R.string.hide_volume_bar_subtitle),
+                trailing = {
+                    Switch(
+                        checked = hideVolumeBar,
+                        onCheckedChange = AppSettings::setHideVolumeBar,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setHideVolumeBar(!hideVolumeBar) },
+            )
+        }
+
+        SettingsGroup(header = stringResource(R.string.language)) {
+            val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.language
+                ?: Locale.getDefault().language
+            SettingsRow(
+                icon = Icons.Rounded.Language,
+                title = stringResource(R.string.app_language),
+                subtitle = stringResource(languageDisplayNameRes(selectedLanguage)),
+                onClick = onAppLanguage,
+            )
+        }
+
+        SettingsGroup(header = "Advanced Options") {
+            SettingsRow(
+                icon = Icons.Rounded.GraphicEq,
+                title = stringResource(R.string.show_nerd_stats),
+                subtitle = stringResource(R.string.show_nerd_stats_subtitle),
+                trailing = {
+                    Switch(
+                        checked = nerdStats,
+                        onCheckedChange = AppSettings::setShowNerdStats,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setShowNerdStats(!nerdStats) },
+            )
+            RowDivider()
+            SettingsRow(
+                icon = Icons.Rounded.History,
+                title = "Lyrics Debug Logs",
+                subtitle = "Show live API queries and scraper activity in the lyrics panel",
+                trailing = {
+                    Switch(
+                        checked = showLyricsLogs,
+                        onCheckedChange = AppSettings::setShowLyricsLogs,
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                        ),
+                    )
+                },
+                onClick = { AppSettings.setShowLyricsLogs(!showLyricsLogs) },
+            )
+        }
+
+        Text(
+            text = buildAnnotatedString {
+                append("MusicBeat $version  ")
+                val linkStyles = TextLinkStyles(
+                    style = SpanStyle(
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                    ),
+                )
+                withLink(LinkAnnotation.Url("https://github.com/SamuelAdmand/MusicBeat", linkStyles)) {
+                    append("GitHub")
+                }
+                append("  ")
+                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
+                    append("Original Dev")
+                }
+                append("  ")
+                withLink(LinkAnnotation.Url("https://discord.gg/pDdKfrdHY6", linkStyles)) {
+                    append("Discord")
+                }
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 24.dp, bottom = 8.dp),
+        )
+    }
+
+
+
+
+    // Asked before the picker opens rather than after a file is chosen: the
+    // thing being confirmed is that this device's own history is about to be
+    // thrown away, and that is true whichever file gets picked.
+    if (confirmImport) {
+        AlertDialog(
+            onDismissRequest = { confirmImport = false },
+            title = { Text(stringResource(R.string.import_backup_title)) },
+            text = {
+                Text(stringResource(R.string.import_backup_warning))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmImport = false
+                    importPicker.launch(arrayOf("application/json", "text/plain", "*/*"))
+                }) {
+                    Text(stringResource(R.string.choose_file))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmImport = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showPerformanceWarning) {
+        AlertDialog(
+            onDismissRequest = { showPerformanceWarning = false },
+            title = { Text(stringResource(R.string.high_performance_before_enabling)) },
+            text = { Text(stringResource(R.string.high_performance_battery_warning)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPerformanceWarning = false
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        val settingsIntent = intent.takeIf {
+                            it.resolveActivity(context.packageManager) != null
+                        } ?: Intent(Settings.ACTION_SETTINGS)
+                        batterySettingsLauncher.launch(settingsIntent)
+                    },
+                ) {
+                    Text(stringResource(R.string.open_battery_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPerformanceWarning = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showPerformanceConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showPerformanceConfirmation = false },
+            title = { Text(stringResource(R.string.enable_high_performance_title)) },
+            text = { Text(stringResource(R.string.enable_high_performance_confirmation)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPerformanceConfirmation = false
+                        AppSettings.setHighPerformanceMode(true)
+                    },
+                ) {
+                    Text(stringResource(R.string.enable))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPerformanceConfirmation = false }) {
+                    Text(stringResource(R.string.not_yet))
+                }
+            },
+        )
+    }
+
+    if (showListenBrainzTokenDialog) {
+        var tokenInput by remember { mutableStateOf(listenBrainzToken) }
+        AlertDialog(
+            onDismissRequest = { showListenBrainzTokenDialog = false },
+            title = { Text(stringResource(R.string.listenbrainz_token)) },
+            text = {
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it },
+                    label = { Text(stringResource(R.string.api_token)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppSettings.setListenBrainzToken(tokenInput.trim())
+                    showListenBrainzTokenDialog = false
+                }) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showListenBrainzTokenDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showLastfmLoginDialog) {
+        var usernameInput by remember { mutableStateOf("") }
+        var passwordInput by remember { mutableStateOf("") }
+        var lastfmError by remember { mutableStateOf<String?>(null) }
+        var lastfmLoading by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { if (!lastfmLoading) showLastfmLoginDialog = false },
+            title = { Text(stringResource(R.string.lastfm_login)) },
+            text = {
+                Column {
+                    if (lastfmError != null) {
+                        Text(
+                            text = lastfmError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+                    OutlinedTextField(
+                        value = usernameInput,
+                        onValueChange = { usernameInput = it },
+                        label = { Text(stringResource(R.string.username)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = passwordInput,
+                        onValueChange = { passwordInput = it },
+                        label = { Text(stringResource(R.string.password)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        lastfmLoading = true
+                        lastfmError = null
+                        scrobbleScope.launch {
+                            try {
+                                // Use the credentials supplied for this build.
+                                LastFM.initialize(
+                                    apiKey = AppSettings.lastfmApiKey.value,
+                                    secret = AppSettings.lastfmSecret.value,
+                                )
+                                LastFM.getMobileSession(usernameInput.trim(), passwordInput)
+                                    .onSuccess { auth ->
+                                        AppSettings.setLastfmSessionKey(auth.session.key)
+                                        AppSettings.setLastfmUsername(auth.session.name)
+                                        AppSettings.setLastfmEnabled(true)
+                                        showLastfmLoginDialog = false
+                                    }
+                                    .onFailure { e ->
+                                        lastfmError = e.message ?: context.getString(R.string.login_failed)
+                                    }
+                            } catch (e: Exception) {
+                                lastfmError = e.message ?: context.getString(R.string.login_failed)
+                            } finally {
+                                lastfmLoading = false
+                            }
+                        }
+                    },
+                    enabled = !lastfmLoading && usernameInput.isNotBlank() && passwordInput.isNotBlank(),
+                ) {
+                    Text(stringResource(if (lastfmLoading) R.string.signing_in else R.string.sign_in))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLastfmLoginDialog = false }, enabled = !lastfmLoading) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    if (showManageFoldersSheet) {
+        BlacklistedFoldersSheet(
+            folders = discoveredFolders,
+            onToggleBlacklist = { path, isBlacklisted ->
+                AppSettings.setFolderBlacklisted(path, isBlacklisted)
+                backupScope.launch {
+                    discoveredFolders = LocalMediaRepository.getAllDiscoveredFolders(context)
+                }
+            },
+            sheetState = manageFoldersSheetState,
+            onDismiss = { showManageFoldersSheet = false },
+        )
+    }
+
+    if (showEqualizerSheet) {
+        com.lumen.android.ui.screens.equalizer.EqualizerSheet(
+            onDismiss = { showEqualizerSheet = false },
+        )
+    }
+
+}
+
+/** "3 months of listening" — the unit a backup is actually measured in. */
+private fun Context.countOfMonths(months: Int): String = if (months == 0) {
+    getString(R.string.no_listening_history)
+} else {
+    resources.getQuantityString(R.plurals.listening_month_count, months, months)
+}
+
+
+
+@Composable
+private fun ThemeMode.localizedLabel(): String = stringResource(
+    when (this) {
+        ThemeMode.SYSTEM -> R.string.system
+        ThemeMode.LIGHT -> R.string.light
+        ThemeMode.DARK -> R.string.dark
+    },
+)
+
+private fun openEqualizer(context: Context, sessionId: Int) {
+    val intent = Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+        putExtra(AudioEffect.EXTRA_AUDIO_SESSION, sessionId)
+        putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
+        putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
+    }
+    runCatching { context.startActivity(intent) }.onFailure {
+        Toast.makeText(context, context.getString(R.string.no_equalizer), Toast.LENGTH_SHORT).show()
+    }
+}
+
+
+
+// ---- Building blocks --------------------------------------------------------
+
+internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GROUP_INSET = 16.dp
+internal val ROW_INSET = 16.dp
+internal val ICON_SIZE = 22.dp
+internal val ICON_GAP = 14.dp
+
+/** Where a row's text starts — dividers are inset to match, as on iOS. */
+internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
+
+/**
+ * One inset card of rows, with an uppercase header above and an optional
+ * plain-language [footer] below. Rows are separated by [RowDivider].
+ */
+@Composable
+internal fun SettingsGroup(
+    header: String? = null,
+    footer: String? = null,
+    content: @Composable () -> Unit,
+) {
+    if (header != null) {
+        Text(
+            text = header.uppercase(Locale.ROOT),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(
+                start = GROUP_INSET + 4.dp,
+                end = GROUP_INSET,
+                top = 26.dp,
+                bottom = 8.dp,
+            ),
+        )
+    } else {
+        Spacer(Modifier.height(26.dp))
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET)
+            .clip(GroupShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        content()
+    }
+    if (footer != null) {
+        Text(
+            text = footer,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(
+                start = GROUP_INSET + 4.dp,
+                end = GROUP_INSET + 4.dp,
+                top = 8.dp,
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun RowDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = TEXT_INSET),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outline,
+    )
+}
+
+/**
+ * The standard row: glyph, title, optional subtitle, and on the right either
+ * [trailing] (a switch, say) or the current [value] followed by a chevron.
+ *
+ * [iconPainter] is for the handful of rows whose glyph is a drawable rather
+ * than a Material icon — the Dolby double-D, which is a mark and not something
+ * to approximate with the nearest speaker outline. Exactly one of it and [icon]
+ * is expected; the painter wins where both are given.
+ */
+@Composable
+internal fun SettingsRow(
+    icon: ImageVector? = null,
+    title: String,
+    subtitle: String? = null,
+    subtitleContent: (@Composable () -> Unit)? = null,
+    value: String? = null,
+    badge: String? = null,
+    enabled: Boolean = true,
+    iconPainter: Painter? = null,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .alpha(if (enabled) 1f else 0.45f)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = ROW_INSET, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (iconPainter != null) {
+            Icon(
+                painter = iconPainter,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+        } else if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+        }
+        Spacer(Modifier.width(ICON_GAP))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (badge != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Badge(badge)
+                }
+            }
+            if (subtitleContent != null) {
+                subtitleContent()
+            } else if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 5,
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        if (trailing != null) {
+            trailing()
+        } else if (value != null || onClick != null) {
+            if (value != null) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(4.dp))
+            }
+            Chevron()
+        }
+    }
+}
+
+/**
+ * A toggle that reads as part of the option above it rather than a setting
+ * of its own: no icon, no divider, and pulled up close against its parent
+ * instead of getting the same breathing room a full [SettingsRow] gets.
+ */
+@Composable
+internal fun SettingsSubRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    badge: String? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(start = ROW_INSET, end = ROW_INSET, top = 0.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (badge != null) {
+                Spacer(Modifier.width(8.dp))
+                Badge(badge)
+            }
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedBorderColor = MaterialTheme.colorScheme.primary,
+            ),
+        )
+    }
+}
+
+/** Marks the connection whose ceiling is actually in force right now. */
+@Composable
+internal fun Badge(text: String) {
+    Text(
+        text = text.uppercase(Locale.ROOT),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clip(RoundedCornerShape(5.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    )
+}
+
+@Composable
+internal fun Chevron() {
+    Icon(
+        Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+        modifier = Modifier.size(20.dp),
+    )
+}
+
+/** A continuous setting: label and current value on one line, track beneath. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SliderRow(
+    icon: ImageVector,
+    title: String,
+    value: String,
+    sliderValue: Float,
+    onSliderValue: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    subtitle: String? = null,
+) {
+    val colors = SliderDefaults.colors(
+        thumbColor = MaterialTheme.colorScheme.primary,
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.outline,
+    )
+    Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+            Spacer(Modifier.width(ICON_GAP))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Slider(
+            value = sliderValue,
+            onValueChange = onSliderValue,
+            valueRange = valueRange,
+            steps = steps,
+            colors = colors,
+            // Bare track: the step ticks and the end-stop dot are noise when the
+            // value is already spelled out on the line above.
+            track = { state ->
+                SliderDefaults.Track(
+                    sliderState = state,
+                    colors = colors,
+                    drawStopIndicator = null,
+                    drawTick = { _, _ -> },
+                )
+            },
+            modifier = Modifier.padding(start = ICON_SIZE + ICON_GAP),
+        )
+    }
+}
+
+/** Sign out: centered, accent-coloured, no glyph — the shape of a real one. */
+@Composable
+internal fun DestructiveRow(label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 15.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/** Sliding pill selector, for the handful of settings with two or three states. */
+@Composable
+private fun SegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.outline)
+            .padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val chosen = index == selectedIndex
+            val pill by animateColorAsState(
+                targetValue = if (chosen) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    Color.Transparent
+                },
+                animationSpec = tween(160),
+                label = "segmentPill",
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (chosen) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                animationSpec = tween(160),
+                label = "segmentLabel",
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(pill)
+                    .clickable {
+                        if (!chosen) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(index)
+                        }
+                    }
+                    .padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = labelColor,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
