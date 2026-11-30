@@ -56,6 +56,7 @@ class MainActivity : Activity() {
     private lateinit var playerPosition: TextView
     private lateinit var playerDuration: TextView
     private lateinit var searchBar: EditText
+    private lateinit var navBar: View
 
     private var player: MediaPlayer? = null
     private var currentIndex = -1
@@ -112,6 +113,7 @@ class MainActivity : Activity() {
         playerPosition = findViewById(R.id.playerPosition)
         playerDuration = findViewById(R.id.playerDuration)
         searchBar = findViewById(R.id.searchBar)
+        navBar = findViewById(R.id.navBar)
 
         tracks.addAll(LibraryStore.load(this))
         adapter = TrackAdapter(this, rows) { track -> playTrack(track, true) }
@@ -135,6 +137,9 @@ class MainActivity : Activity() {
         })
 
         findViewById<View>(R.id.searchToggle).setOnClickListener { toggleSearch() }
+        findViewById<View>(R.id.navLibrary).setOnClickListener { overlay.visibility = View.GONE; mini.visibility = if (player != null) View.VISIBLE else View.GONE; navBar.visibility = View.VISIBLE }
+        findViewById<View>(R.id.navNow).setOnClickListener { if (player != null) openPlayer() else Toast.makeText(this, "Сначала добавь и включи трек", Toast.LENGTH_SHORT).show() }
+        findViewById<View>(R.id.navImport).setOnClickListener { importTracks() }
         searchBar.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -381,16 +386,17 @@ class MainActivity : Activity() {
         playerArt.setImageBitmap(art)
         playerArt.background = rounded(Color.parseColor("#141414"), 22f)
         playerArt.clipToOutline = true
-        applyAmbient(overlay, art)
+        applyAmbient(overlay, art, 0.58f)
+        applyAmbient(findViewById(R.id.root), art, 0.88f)
         playerSeek.max = duration.coerceAtLeast(1)
         playerDuration.text = formatTime(duration.toLong())
         playerPlay.text = "❚❚"
     }
 
-    private fun applyAmbient(view: View, art: Bitmap?) {
+    private fun applyAmbient(view: View, art: Bitmap?, amount: Float) {
         if (art == null) return
         val pixel = Bitmap.createScaledBitmap(art, 1, 1, true).getPixel(0, 0)
-        val warm = blend(pixel, Color.BLACK, 0.72f)
+        val warm = blend(pixel, Color.BLACK, amount)
         view.background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(warm, Color.parseColor("#050505"))
@@ -424,11 +430,13 @@ class MainActivity : Activity() {
     private fun openPlayer() {
         overlay.visibility = View.VISIBLE
         mini.visibility = View.GONE
+        navBar.visibility = View.GONE
         player?.let { if (prepared) bindPlayer(tracks[currentIndex], it.duration) }
     }
 
     private fun closePlayer() {
         overlay.visibility = View.GONE
+        navBar.visibility = View.VISIBLE
         if (player != null) mini.visibility = View.VISIBLE
     }
 

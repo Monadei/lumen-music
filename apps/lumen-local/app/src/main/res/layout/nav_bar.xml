@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/navBar"
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:layout_gravity="bottom"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="10dp"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:background="@drawable/bg_nav"
+    android:elevation="14dp">
+
+    <TextView
+        android:id="@+id/navLibrary"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Медиатека"
+        android:textColor="#FFF4F1EA"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-medium"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+    <TextView
+        android:id="@+id/navNow"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Сейчас"
+        android:textColor="#FF7A7A7A"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-medium"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+    <TextView
+        android:id="@+id/navImport"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Импорт"
+        android:textColor="#FF7A7A7A"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-medium"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+</LinearLayout>

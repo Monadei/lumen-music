@@ -80,7 +80,7 @@
                 android:layout_height="match_parent"
                 android:divider="@null"
                 android:dividerHeight="0dp"
-                android:paddingBottom="96dp"
+                android:paddingBottom="164dp"
                 android:clipToPadding="false"
                 android:scrollbars="none" />
 
@@ -146,7 +146,7 @@
         android:layout_gravity="bottom"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="82dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="10dp"
@@ -201,6 +201,12 @@
             android:textSize="14sp"
             android:background="@drawable/bg_pill" />
     </LinearLayout>
+
+    <include
+        layout="@layout/nav_bar"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom" />
 
     <FrameLayout
         android:id="@+id/playerOverlay"
