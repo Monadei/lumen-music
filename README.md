@@ -9,7 +9,7 @@ Liquid Glass и все экраны MusicBeat.
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
 | [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `212edcbb8f6069d741197ff824c109bdbfa78ba4131f6b61a61e033f078a11c4` |
-| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | Lumen для Windows, portable | 93,3 МБ | `555251779e1d6e6dacec1936e89aebdc4788eb558fa7e989370a939fdcce3248` |
+| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | Lumen для Windows, portable | 93,3 МБ | `064aa4617c58e9a438975c8b965d9373ef742a90b6dcd9e4eec47f54f5db06c2` |
 
 Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
 

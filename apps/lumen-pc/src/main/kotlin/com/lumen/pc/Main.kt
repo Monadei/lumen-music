@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
@@ -126,6 +127,10 @@ private val LumenColors = darkColorScheme(
 
 fun main() = application {
     val windowState = rememberWindowState(width = 1280.dp, height = 840.dp)
+    val windowIcon = remember {
+        val bytes = object {}.javaClass.getResourceAsStream("/icon.png")?.readBytes()
+        bytes?.let { BitmapPainter(SkiaImage.makeFromEncoded(it).toComposeImageBitmap()) }
+    }
     Window(
         onCloseRequest = {
             NativeAudio.shutdown()
@@ -133,6 +138,7 @@ fun main() = application {
         },
         title = "Lumen 1.7.0",
         state = windowState,
+        icon = windowIcon,
     ) {
         window.minimumSize = Dimension(980, 680)
         MaterialTheme(colorScheme = LumenColors) {
