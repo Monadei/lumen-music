@@ -4,7 +4,7 @@
  * upstream attribution. This file is the integration glue, adapted from
  * EchoMusicApp/Echo-Music's GlassEffectConfig/Modifier.liquidGlass
  * (GPL-3.0), cut down from Echo's full per-component/vibrancy-slider config
- * to the single on/off switch BitChord exposes in Settings, and scoped to
+ * to the single on/off switch Lumen exposes in Settings, and scoped to
  * the floating nav bar only.
  */
 package com.lumen.android.ui.components

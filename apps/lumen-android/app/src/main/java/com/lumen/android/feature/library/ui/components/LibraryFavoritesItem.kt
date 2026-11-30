@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lumen.android.R
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 
 /**
  * List row presentation for the user's Favorites collection.
@@ -70,7 +70,7 @@ fun LibraryFavoritesItem(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = BitChordIcons.HeartFilled,
+                    imageVector = LumenIcons.HeartFilled,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(28.dp),

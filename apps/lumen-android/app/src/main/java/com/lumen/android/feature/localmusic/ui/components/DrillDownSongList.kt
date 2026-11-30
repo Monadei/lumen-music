@@ -68,7 +68,7 @@ import com.lumen.android.ui.components.PAGE_GUTTER
 import com.lumen.android.ui.components.ROW_DIVIDER_INSET
 import com.lumen.android.ui.components.SongRow
 import com.lumen.android.ui.components.thumbnailBorder
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 
 @Composable
 fun DrillDownHeader(
@@ -114,7 +114,7 @@ fun DrillDownHeader(
         ) {
             if (isFavorites) {
                 Icon(
-                    imageVector = BitChordIcons.HeartFilled,
+                    imageVector = LumenIcons.HeartFilled,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.95f),
                     modifier = Modifier.size(76.dp),
@@ -208,7 +208,7 @@ fun DrillDownActionRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                BitChordIcons.Shuffle,
+                LumenIcons.Shuffle,
                 contentDescription = stringResource(R.string.shuffle),
                 tint = buttonContentColor,
                 modifier = Modifier.size(18.dp),
@@ -226,7 +226,7 @@ fun DrillDownActionRow(
             horizontalArrangement = Arrangement.Center,
         ) {
             Icon(
-                BitChordIcons.Play,
+                LumenIcons.Play,
                 contentDescription = null,
                 tint = buttonContentColor,
                 modifier = Modifier.size(18.dp),
@@ -249,7 +249,7 @@ fun DrillDownActionRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (viewType == LibraryViewType.GRID) BitChordIcons.ListView else BitChordIcons.GridView,
+                    imageVector = if (viewType == LibraryViewType.GRID) LumenIcons.ListView else LumenIcons.GridView,
                     contentDescription = stringResource(
                         if (viewType == LibraryViewType.GRID) R.string.switch_to_list_view else R.string.switch_to_grid_view,
                     ),

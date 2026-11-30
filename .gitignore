@@ -36,3 +36,6 @@ coverage.out
 **/coverage/
 .env
 .env.*
+
+# local leftover folder
+apps/musicbeat-fork/

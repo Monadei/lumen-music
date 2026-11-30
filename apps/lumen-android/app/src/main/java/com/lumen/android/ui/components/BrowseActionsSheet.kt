@@ -43,7 +43,7 @@ import com.lumen.android.data.model.UserPlaylist
 import com.lumen.android.data.model.artworkAt
 import com.lumen.android.download.DownloadState
 import com.lumen.android.download.Downloads
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import java.util.Locale
 
 /**
@@ -174,7 +174,7 @@ fun BrowseActionsSheet(
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 
         onPlay?.let { ActionRow(Icons.Rounded.PlayArrow, stringResource(R.string.play), onClick = it) }
-        onShuffle?.let { ActionRow(BitChordIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
+        onShuffle?.let { ActionRow(LumenIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
         ActionRow(
             Icons.AutoMirrored.Rounded.PlaylistPlay,
             stringResource(R.string.play_next),
@@ -213,9 +213,9 @@ fun BrowseActionsSheet(
             val downloaded = !waiting && ids.isNotEmpty() && ids.all { it in saved }
             ActionRow(
                 icon = when {
-                    waiting -> BitChordIcons.Clock
-                    downloaded -> BitChordIcons.Check
-                    else -> BitChordIcons.Download
+                    waiting -> LumenIcons.Clock
+                    downloaded -> LumenIcons.Check
+                    else -> LumenIcons.Download
                 },
                 label = stringResource(R.string.download_all),
                 value = when {
@@ -228,14 +228,14 @@ fun BrowseActionsSheet(
         }
         onOpen?.let {
             ActionRow(
-                BitChordIcons.ChevronRight,
+                LumenIcons.ChevronRight,
                 target.type.localizedOpenLabel(),
                 onClick = it,
             )
         }
         onTogglePin?.let {
             ActionRow(
-                BitChordIcons.Pin,
+                LumenIcons.Pin,
                 stringResource(if (isPinned) R.string.unpin else R.string.pin),
                 onClick = it,
             )

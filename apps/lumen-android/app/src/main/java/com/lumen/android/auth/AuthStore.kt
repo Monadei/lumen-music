@@ -24,7 +24,7 @@ class AuthStore(context: Context) {
     private val prefs: SharedPreferences = runCatching {
         EncryptedSharedPreferences.create(
             context,
-            "bitchord_auth",
+            "lumen_auth",
             MasterKey.Builder(context)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
                 .build(),
@@ -32,8 +32,8 @@ class AuthStore(context: Context) {
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
     }.getOrElse {
-        Log.w("BitChord", "EncryptedSharedPreferences unavailable, falling back: ${it.message}")
-        context.getSharedPreferences("bitchord_auth_plain", Context.MODE_PRIVATE)
+        Log.w("Lumen", "EncryptedSharedPreferences unavailable, falling back: ${it.message}")
+        context.getSharedPreferences("lumen_auth_plain", Context.MODE_PRIVATE)
     }
 
     var cookie: String?

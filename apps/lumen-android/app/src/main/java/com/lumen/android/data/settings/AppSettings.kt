@@ -229,7 +229,7 @@ object AppSettings {
     val wifiOnlyDownloads = MutableStateFlow(true)
 
     /**
-     * Keep ordinary downloads in Music/BitChord where other music apps can see
+     * Keep ordinary downloads in Music/Lumen where other music apps can see
      * them. Off (the default) keeps downloads in this app's private storage.
      * HLS downloads always stay private because they are a playlist package,
      * not one portable audio file.
@@ -599,7 +599,7 @@ object AppSettings {
         get() = !wifiOnlyDownloads.value || meteredConnection.value != true
 
     fun init(context: Context) {
-        prefs = context.getSharedPreferences("bitchord_settings", Context.MODE_PRIVATE)
+        prefs = context.getSharedPreferences("lumen_settings", Context.MODE_PRIVATE)
         authStore = AuthStore(context)
         readAll()
         watchConnection(context)
@@ -745,7 +745,7 @@ object AppSettings {
      * the very first call seeds the stored value from [currentVersionCode]
      * rather than reporting an update.
      *
-     * BitChord ships sideloaded,
+     * Lumen ships sideloaded,
      * so installing a new APK over the old one is the only "update" there is —
      * app data, this pref included, survives it exactly like a Play Store
      * update. Call once per process start, before anything reads a cache that
@@ -1614,7 +1614,7 @@ object AppSettings {
     private const val KEY_SHOW_LYRICS_LOGS = "show_lyrics_logs"
     private const val KEY_AUTO_EMBED_LYRICS = "auto_embed_lyrics"
     const val DEFAULT_LYRICS_EXTENSION_REPO_URL =
-        "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/registry.json"
+        "https://raw.githubusercontent.com/SamuelAdmand/Lumen-Lyrics-Extensions/main/registry.json"
     private const val KEY_LYRICS_EXTENSION_REPO_URL = "lyrics_extension_repo_url"
     private const val KEY_LYRICS_AUTO_UPDATE = "lyrics_auto_update"
     private const val KEY_LAST_LYRICS_EXTENSION_SYNC = "last_lyrics_extension_sync"

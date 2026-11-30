@@ -154,7 +154,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lumen.android.ui.haptics.Haptic
 import com.lumen.android.ui.haptics.rememberHaptics
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
@@ -1733,7 +1733,7 @@ private fun LocalViewAndSortControls(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (viewType == LibraryViewType.GRID) BitChordIcons.ListView else BitChordIcons.GridView,
+                    imageVector = if (viewType == LibraryViewType.GRID) LumenIcons.ListView else LumenIcons.GridView,
                     contentDescription = stringResource(
                         if (viewType == LibraryViewType.GRID) R.string.switch_to_list_view else R.string.switch_to_grid_view,
                     ),

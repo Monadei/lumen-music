@@ -195,7 +195,7 @@ import com.lumen.android.ui.components.TopFadeBlur
 import com.lumen.android.ui.components.topBarContentPadding
 import com.lumen.android.ui.components.AppLanguageDialog
 import com.lumen.android.ui.components.LyricsSourcesDialog
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import androidx.media3.common.Player
 import com.lumen.android.data.YtMusicRepository
 import com.lumen.android.data.innertube.InnertubeParser
@@ -222,7 +222,7 @@ import com.lumen.android.ui.replay.ReplayShareSheet
 import com.lumen.android.ui.replay.ReplayStories
 import com.lumen.android.ui.replay.ReplayStoryPage
 import com.lumen.android.ui.replay.rememberReplayState
-import com.lumen.android.ui.theme.BitChordTheme
+import com.lumen.android.ui.theme.LumenTheme
 import com.lumen.android.ui.theme.rememberArtworkPalette
 import com.lumen.android.ui.theme.SystemBarIcons
 import com.lumen.android.ui.utils.rememberIosOverscrollFactory
@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Before the composition, so a cold launch from a widget's artwork has
-        // the request already standing by the time BitChordApp first reads it.
+        // the request already standing by the time LumenApp first reads it.
         PlayerDeepLink.consume(intent)
         // Likewise for a link tapped or shared from another app — see [MusicLink].
         MusicLink.consume(intent)
@@ -261,9 +261,9 @@ class MainActivity : AppCompatActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            BitChordTheme(darkTheme = darkTheme) {
+            LumenTheme(darkTheme = darkTheme) {
                 // The glass surfaces sample this layer, and a layer records only
-                // what is drawn into it — which, for BitChord, is a page that
+                // what is drawn into it — which, for Lumen, is a page that
                 // paints no background of its own. Everywhere a page is not
                 // showing artwork the recording is transparent, so the glass had
                 // nothing to blur there and you saw straight through it to the
@@ -296,7 +296,7 @@ class MainActivity : AppCompatActivity() {
                 // A measured constraint cannot be stale — it is the very width
                 // the split is about to be laid out in.
                 BoxWithConstraints(Modifier.fillMaxSize()) {
-                    BitChordApp(darkTheme = darkTheme, windowWidth = maxWidth, appBackdrop = appBackdrop)
+                    LumenApp(darkTheme = darkTheme, windowWidth = maxWidth, appBackdrop = appBackdrop)
                 }
                 }
             }
@@ -340,7 +340,7 @@ class MainActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BitChordApp(
+private fun LumenApp(
     darkTheme: Boolean,
     /** The width of the window this is laid out in — see the call site. */
     windowWidth: Dp,
@@ -684,7 +684,7 @@ private fun BitChordApp(
             BottomTab(albumsLabel, Icons.Rounded.Album),
             BottomTab(artistsLabel, Icons.Rounded.Person),
             BottomTab(libraryLabel, Icons.Rounded.LibraryMusic),
-            BottomTab(searchLabel, BitChordIcons.Search),
+            BottomTab(searchLabel, LumenIcons.Search),
         )
     }
 
@@ -945,7 +945,7 @@ private fun BitChordApp(
 
     /**
      * A YouTube Music link tapped elsewhere on the device, a link shared into
-     * BitChord, or "play something" said to the assistant — see [MusicLink].
+     * Lumen, or "play something" said to the assistant — see [MusicLink].
      *
      * Keyed on the controller as well as the request, because a link is as
      * often as not what cold-starts the app: the session it has to play into is
@@ -2935,7 +2935,7 @@ private fun DockedPlayer(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
-                    imageVector = BitChordIcons.MusicNote,
+                    imageVector = LumenIcons.MusicNote,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
                     modifier = Modifier.size(44.dp),

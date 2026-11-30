@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumen.android.R
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 
 /**
  * Grid presentation card for the user's Favorites collection.
@@ -76,7 +76,7 @@ fun LibraryFavoritesCard(
                     ),
             ) {
                 Icon(
-                    imageVector = BitChordIcons.HeartFilled,
+                    imageVector = LumenIcons.HeartFilled,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.95f),
                     modifier = Modifier

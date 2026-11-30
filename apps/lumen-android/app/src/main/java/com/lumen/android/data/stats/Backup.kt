@@ -21,7 +21,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Manages backup and restore of offline player data for MusicBeat:
+ * Manages backup and restore of offline player data for Lumen:
  * - Local user playlists ([LocalPlaylistStore])
  * - Local song favorites ([LocalFavoritesStore])
  * - Local song play & skip stats ([LocalPlayStatsStore])
@@ -98,11 +98,11 @@ object Backup {
                 ?.use { it.readBytes().decodeToString() }
                 ?: error("Couldn't open that file")
             val file = runCatching { json.decodeFromString(BackupFile.serializer(), text) }
-                .getOrElse { error("That doesn't look like a valid MusicBeat backup") }
+                .getOrElse { error("That doesn't look like a valid Lumen backup") }
 
             require(file.app == APP_TAG) { "That backup is from another app: ${file.app}" }
             require(file.version <= SCHEMA_VERSION) {
-                "That backup was written by a newer version of MusicBeat"
+                "That backup was written by a newer version of Lumen"
             }
 
             LocalPlaylistStore.importPlaylists(file.playlists)

@@ -15,7 +15,7 @@ data class RemoteLyricsExtensionItem(
     val name: String,
     val version: String,
     val description: String = "",
-    val author: String = "MusicBeat Community",
+    val author: String = "Lumen Community",
     val wordSynced: Boolean = false,
     val defaultPriority: Int = 99,
     val manifest_url: String? = null,
@@ -28,7 +28,7 @@ data class LyricsExtensionManifest(
     val name: String,
     val version: String,
     val description: String = "",
-    val author: String = "MusicBeat Community",
+    val author: String = "Lumen Community",
     val wordSynced: Boolean = false,
     val defaultPriority: Int = 99,
 )

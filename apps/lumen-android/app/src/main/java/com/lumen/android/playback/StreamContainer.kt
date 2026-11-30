@@ -15,7 +15,7 @@ import java.util.Locale
  * `HlsMediaSource`. What it will not do is work out which of those to build
  * after the fact: `DefaultMediaSourceFactory` chooses off the [MediaItem]
  * before a byte is fetched, and this app's playback URIs are
- * `bitchord://watch?v=…` and `bitchord://source?…`. Neither carries an
+ * `lumen://watch?v=…` and `lumen://source?…`. Neither carries an
  * extension to infer from, so the choice defaults to a progressive source — and
  * a progressive source handed a manifest fails on the only error it can raise:
  * it offers the XML to every extractor it has and none of them can sniff it.
@@ -112,7 +112,7 @@ object StreamContainer {
      * What each track was last actually served, keyed by media id.
      *
      * The resolving data source is the only place that knows: everything above
-     * it sees `bitchord://…` and everything below it sees bytes. Recorded on
+     * it sees `lumen://…` and everything below it sees bytes. Recorded on
      * every resolve rather than only the interesting ones, so the entry is
      * never a stale claim about a track that has since moved to another source
      * — last write wins, and the last write is what is playing.

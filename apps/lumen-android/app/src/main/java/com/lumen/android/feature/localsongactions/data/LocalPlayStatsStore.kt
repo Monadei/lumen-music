@@ -9,7 +9,7 @@ import com.lumen.android.feature.localsongactions.domain.model.LocalPlayStats
  */
 object LocalPlayStatsStore {
 
-    private const val PREFS_NAME = "bitchord_local_play_stats"
+    private const val PREFS_NAME = "lumen_local_play_stats"
     private const val KEY_PLAY_COUNT = "play_"
     private const val KEY_SKIP_COUNT = "skip_"
     private const val KEY_LAST_PLAYED = "last_"

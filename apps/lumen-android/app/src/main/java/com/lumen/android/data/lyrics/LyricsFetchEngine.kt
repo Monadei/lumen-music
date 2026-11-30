@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * SpotiFLAC Mobile lyrics fetching engine for MusicBeat.
+ * SpotiFLAC Mobile lyrics fetching engine for Lumen.
  *
  * Implements:
  * 1. Parallel candidate dispatch (parallelism = 3).

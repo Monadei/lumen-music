@@ -29,7 +29,7 @@ import com.lumen.android.data.settings.LibraryViewType
 import com.lumen.android.feature.artistimage.model.ArtistSort
 import com.lumen.android.ui.haptics.Haptic
 import com.lumen.android.ui.haptics.rememberHaptics
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 
 /**
  * View type toggle and sort selector controls specifically designed for the Artists library tab.
@@ -65,7 +65,7 @@ fun ArtistViewAndSortControls(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (viewType == LibraryViewType.GRID) BitChordIcons.ListView else BitChordIcons.GridView,
+                    imageVector = if (viewType == LibraryViewType.GRID) LumenIcons.ListView else LumenIcons.GridView,
                     contentDescription = stringResource(
                         if (viewType == LibraryViewType.GRID) R.string.switch_to_list_view else R.string.switch_to_grid_view,
                     ),

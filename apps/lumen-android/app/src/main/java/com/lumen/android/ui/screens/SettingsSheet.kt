@@ -123,7 +123,7 @@ import coil3.compose.AsyncImage
 import com.lumen.android.ui.components.isGlassSupported
 import com.lumen.android.ui.components.languageDisplayNameRes
 import com.lumen.android.ui.components.thumbnailBorder
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import com.lumen.android.ui.performance.resolvePerformanceRefreshRate
 import com.lumen.android.ui.performance.supportedPerformanceRefreshRates
 import com.lumen.android.data.model.Account
@@ -642,7 +642,7 @@ fun SettingsScreen(
 
         SettingsGroup(header = stringResource(R.string.performance)) {
             SettingsRow(
-                icon = BitChordIcons.Performance,
+                icon = LumenIcons.Performance,
                 title = stringResource(R.string.high_performance_mode),
                 subtitle = if (highPerformanceMode) {
                     stringResource(R.string.high_performance_active, selectedPerformanceRefreshRate)
@@ -677,7 +677,7 @@ fun SettingsScreen(
             if (highPerformanceMode) {
                 RowDivider()
                 SettingsRow(
-                    icon = BitChordIcons.FrameRate,
+                    icon = LumenIcons.FrameRate,
                     title = stringResource(R.string.refresh_rate),
                 )
                 SegmentedControl(
@@ -936,14 +936,14 @@ fun SettingsScreen(
 
         Text(
             text = buildAnnotatedString {
-                append("MusicBeat $version  ")
+                append("Lumen $version  ")
                 val linkStyles = TextLinkStyles(
                     style = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/SamuelAdmand/MusicBeat", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/SamuelAdmand/Lumen", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")

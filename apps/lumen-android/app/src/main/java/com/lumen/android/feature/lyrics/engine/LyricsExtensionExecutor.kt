@@ -394,7 +394,7 @@ object LyricsExtensionExecutor {
         }
 
         if (!hasUserAgent) {
-            builder.header("User-Agent", "BitChord (https://github.com/bitchord)")
+            builder.header("User-Agent", "Lumen (https://github.com/lumen)")
         }
 
         if (method.equals("POST", ignoreCase = true)) {

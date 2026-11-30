@@ -60,7 +60,7 @@ import com.lumen.android.data.model.Song
 import com.lumen.android.data.model.UserPlaylist
 import com.lumen.android.data.model.artworkAt
 import com.lumen.android.ui.components.thumbnailBorder
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import java.util.Locale
 
 /**
@@ -110,7 +110,7 @@ fun PlaylistPickerSheet(
         )
 
         ActionRow(
-            icon = BitChordIcons.Plus,
+            icon = LumenIcons.Plus,
             label = stringResource(R.string.new_playlist),
             onClick = { creating = true },
         )

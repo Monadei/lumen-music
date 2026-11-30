@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 
 object EqualizerSettings {
-    private const val PREF_FILE = "bitchord_equalizer_settings"
+    private const val PREF_FILE = "lumen_equalizer_settings"
     private const val KEY_ENABLED = "eq_enabled"
     private const val KEY_PRESET_ID = "eq_preset_id"
     private const val KEY_BASS_BOOST = "eq_bass_boost"

@@ -194,7 +194,7 @@ import com.lumen.android.ui.components.thumbnailBorder
 import com.lumen.android.ui.components.optimizedHazeEffect
 import com.lumen.android.ui.haptics.Haptic
 import com.lumen.android.ui.haptics.rememberHaptics
-import com.lumen.android.ui.icons.BitChordIcons
+import com.lumen.android.ui.icons.LumenIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.android.data.NerdStats
 import com.lumen.android.data.canvas.CanvasArtwork
@@ -1783,7 +1783,7 @@ fun NowPlayingScreen(
                     ) {
                         if (!artLoaded && !canvasRendered) {
                             Icon(
-                                imageVector = BitChordIcons.MusicNote,
+                                imageVector = LumenIcons.MusicNote,
                                 contentDescription = null,
                                 tint = Color.White.copy(alpha = 0.35f),
                                 modifier = Modifier.size(lerp(40.dp, 20.dp, p)),
@@ -2410,7 +2410,7 @@ fun NowPlayingScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BottomGlyph(
-                    icon = BitChordIcons.Shuffle,
+                    icon = LumenIcons.Shuffle,
                     contentDescription = stringResource(
                         if (shuffleEnabled) R.string.shuffle_on else R.string.shuffle_off,
                     ),
@@ -2420,7 +2420,7 @@ fun NowPlayingScreen(
                     tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
                 )
                 BottomGlyph(
-                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) null else BitChordIcons.Repeat,
+                    icon = if (repeatMode == Player.REPEAT_MODE_ONE) null else LumenIcons.Repeat,
                     label = if (repeatMode == Player.REPEAT_MODE_ONE) "1" else null,
                     contentDescription = when (repeatMode) {
                         Player.REPEAT_MODE_ONE -> stringResource(R.string.repeat_one)
@@ -2443,7 +2443,7 @@ fun NowPlayingScreen(
                 val liked = if (isLocal) isLocalFav else (likeStatus == LikeStatus.LIKE)
                 val likeAvailable = isLocal || signedIn
                 BottomGlyph(
-                    icon = if (liked) BitChordIcons.HeartFilled else BitChordIcons.Heart,
+                    icon = if (liked) LumenIcons.HeartFilled else LumenIcons.Heart,
                     contentDescription = stringResource(
                         if (liked) R.string.remove_from_liked else R.string.like,
                     ),
@@ -2995,7 +2995,7 @@ private fun LyricsPanel(
                     label = "noteSize",
                 )
                 Icon(
-                    imageVector = BitChordIcons.MusicNote,
+                    imageVector = LumenIcons.MusicNote,
                     contentDescription = stringResource(R.string.instrumental),
                     tint = Color.White.copy(alpha = lineAlpha),
                     modifier = Modifier
@@ -3231,7 +3231,7 @@ private fun CurrentLyricLine(
                 .padding(vertical = 4.dp),
         ) {
             Icon(
-                imageVector = BitChordIcons.MusicNote,
+                imageVector = LumenIcons.MusicNote,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.size(16.dp),
@@ -3305,7 +3305,7 @@ private fun CurrentLyricLine(
     ) {
         if (instrumental) {
             Icon(
-                imageVector = BitChordIcons.MusicNote,
+                imageVector = LumenIcons.MusicNote,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(16.dp),
@@ -3336,7 +3336,7 @@ private fun CurrentLyricLine(
         Spacer(Modifier.width(6.dp))
         // Disclosure hint: this strip opens the full lyrics screen.
         Icon(
-            imageVector = BitChordIcons.ChevronRight,
+            imageVector = LumenIcons.ChevronRight,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.5f),
             modifier = Modifier.size(14.dp),
@@ -3430,7 +3430,7 @@ private fun VideoAudioVersionButton(
                 },
             )
             VideoAudioTab(
-                icon = BitChordIcons.MusicNote,
+                icon = LumenIcons.MusicNote,
                 contentDescription = stringResource(R.string.convert_to_audio),
                 selected = audioVersion,
                 enabled = !audioVersion && !loading,
@@ -3489,7 +3489,7 @@ private fun VideoAudioTab(
  * [active] brightens the disc rather than only the glyph: this sits on album
  * artwork of any colour, and a white icon on a white-ish sleeve has no tint
  * change left to make. The filled heart carries the state as a shape too —
- * see [BitChordIcons.HeartFilled].
+ * see [LumenIcons.HeartFilled].
  */
 @Composable
 private fun CircleGlyph(
@@ -4024,7 +4024,7 @@ private fun InlineQueue(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            BitChordIcons.Infinity,
+                            LumenIcons.Infinity,
                             contentDescription = null,
                             tint = Color.White.copy(alpha = 0.75f),
                             modifier = Modifier.size(18.dp),

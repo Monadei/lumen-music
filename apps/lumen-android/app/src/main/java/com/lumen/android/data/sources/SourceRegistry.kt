@@ -63,7 +63,7 @@ data class SourceConfig(
  */
 object SourceRegistry {
 
-    private const val TAG = "BitChord"
+    private const val TAG = "Lumen"
 
     private lateinit var prefs: SharedPreferences
 
@@ -85,7 +85,7 @@ object SourceRegistry {
         prefs = runCatching {
             EncryptedSharedPreferences.create(
                 context,
-                "bitchord_sources",
+                "lumen_sources",
                 MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
@@ -95,7 +95,7 @@ object SourceRegistry {
             // init the keystore, and refusing to run at all is worse than
             // storing this the way every other setting in the app is stored.
             TrackLog.w(TAG, "EncryptedSharedPreferences unavailable for sources: ${it.message}")
-            context.getSharedPreferences("bitchord_sources_plain", Context.MODE_PRIVATE)
+            context.getSharedPreferences("lumen_sources_plain", Context.MODE_PRIVATE)
         }
 
         val stored = prefs.getString(KEY_SOURCES, null)?.let(::decodeStored) ?: emptyList()
@@ -416,7 +416,7 @@ object SourceRegistry {
     /** The playback URI for a source-backed track; [PlaybackService] resolves it at open time. */
     fun trackUri(configId: String, trackId: String): String =
         Uri.Builder()
-            .scheme("bitchord")
+            .scheme("lumen")
             .authority("source")
             .appendQueryParameter("s", configId)
             .appendQueryParameter("t", trackId)

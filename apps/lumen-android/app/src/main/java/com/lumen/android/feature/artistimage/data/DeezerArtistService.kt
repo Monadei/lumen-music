@@ -67,7 +67,7 @@ object DeezerArtistService {
 
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "BitChord/1.0 (Android)")
+                .header("User-Agent", "Lumen/1.0 (Android)")
                 .build()
 
             Http.client.newCall(request).execute().use { response ->

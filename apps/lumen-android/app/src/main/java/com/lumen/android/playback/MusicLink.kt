@@ -31,11 +31,11 @@ sealed interface LinkRequest {
 }
 
 /**
- * Links and voice requests handed to BitChord from elsewhere on the device.
+ * Links and voice requests handed to Lumen from elsewhere on the device.
  *
  * The same relay [PlayerDeepLink] is, and for the same reason: what has to
  * happen — start a queue, push a page, run a search — is all inside
- * `BitChordApp`'s composition, which [MainActivity][com.lumen.android.MainActivity]
+ * `LumenApp`'s composition, which [MainActivity][com.lumen.android.MainActivity]
  * has no handle on. The activity reads the intent, this holds the answer, and
  * the composition serves it once its controller and view model exist.
  *
@@ -54,7 +54,7 @@ object MusicLink {
      * returning the link that launched it. Without this, rotating the phone an
      * hour later would replay the shared song over whatever is playing.
      */
-    private const val EXTRA_CONSUMED = "bitchord.linkConsumed"
+    private const val EXTRA_CONSUMED = "lumen.linkConsumed"
 
     private val _pending = MutableStateFlow<LinkRequest?>(null)
 

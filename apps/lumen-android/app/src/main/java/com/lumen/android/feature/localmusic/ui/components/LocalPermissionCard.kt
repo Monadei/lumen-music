@@ -90,7 +90,7 @@ fun LocalPermissionCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "To scan and play your high-res audio tracks, albums, and folder collections, as well as edit tags and lyrics directly, BitChord needs All Files Access.",
+                text = "To scan and play your high-res audio tracks, albums, and folder collections, as well as edit tags and lyrics directly, Lumen needs All Files Access.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

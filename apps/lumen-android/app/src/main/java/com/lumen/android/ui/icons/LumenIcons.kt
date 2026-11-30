@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * Drawn as strokes (no fills) so the 2.2px weight + round joins read as a
  * single polished family. Tint is applied by [androidx.compose.material3.Icon].
  */
-object BitChordIcons {
+object LumenIcons {
 
     private const val STROKE = 2.2f
     private val stroke = SolidColor(Color.Black)

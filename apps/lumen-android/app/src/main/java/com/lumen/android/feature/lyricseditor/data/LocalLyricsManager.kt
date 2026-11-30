@@ -176,7 +176,7 @@ object LocalLyricsManager {
         val url = builder.build()
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "BitChord (https://github.com/bitchord)")
+            .header("User-Agent", "Lumen (https://github.com/lumen)")
             .build()
         Http.client.newCall(request).execute().use { response ->
             if (response.isSuccessful) {
@@ -352,7 +352,7 @@ object LocalLyricsManager {
 
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "BitChord (https://github.com/bitchord)")
+                .header("User-Agent", "Lumen (https://github.com/lumen)")
                 .build()
 
             Http.client.newCall(request).execute().use { response ->
