@@ -1,9 +1,9 @@
-﻿"""Build the native Lumen desktop app and the Windows installer.
+"""Build the native Lumen desktop app and the Windows installer.
 
 Produces:
   build/pc-native/            portable application folder
-  dist/Lumen-1.6.10-portable.zip
-  dist/Lumen-1.6.10-Setup.exe    Inno Setup installer (per-user, no UAC)
+  dist/Lumen-1.6.11-portable.zip
+  dist/Lumen-1.6.11-Setup.exe    Inno Setup installer (per-user, no UAC)
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ VENDOR_FILES = [
     "WebView2Loader.dll",
 ]
 
-README = """Lumen 1.6.10 — музыкальный плеер для Windows
+README = """Lumen 1.6.11 — музыкальный плеер для Windows
 ==========================================
 
 Lumen — локальная фонотека в стиле Material Design 3: треки, плейлисты,
@@ -41,14 +41,14 @@ Lumen — локальная фонотека в стиле Material Design 3: �
 
 Установка
 ---------
-Запустите Lumen-1.6.10-Setup.exe и следуйте мастеру. Права администратора не
+Запустите Lumen-1.6.11-Setup.exe и следуйте мастеру. Права администратора не
 нужны: приложение ставится в профиль пользователя. Установщик создаёт
 ярлыки в меню «Пуск» и на рабочем столе, а также добавляет Lumen в список
 установленных приложений для удаления.
 
 Портативная версия
 ------------------
-Распакуйте архив Lumen-1.6.10-portable.zip целиком в любую папку и запустите
+Распакуйте архив Lumen-1.6.11-portable.zip целиком в любую папку и запустите
 Lumen.exe. Не запускайте exe из архива — папка www должна лежать рядом.
 
 Что нужно
@@ -138,6 +138,16 @@ def compile_app() -> None:
     ])
 
 
+def copy_audio_core() -> None:
+    """Ship the C++ audio DLL next to Lumen.exe when it has been built."""
+    source = ROOT / "native" / "audio-core" / "LumenAudio.dll"
+    if source.exists():
+        shutil.copy2(source, BUILD / "LumenAudio.dll")
+        print("native audio:", BUILD / "LumenAudio.dll")
+    else:
+        print("WARNING: native audio DLL is missing; run tools/build_audio_core.ps1")
+
+
 def make_wizard() -> None:
     run([
         "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
@@ -149,7 +159,7 @@ def make_wizard() -> None:
 
 
 def make_portable() -> Path:
-    target = DIST / "Lumen-1.6.10-portable.zip"
+    target = DIST / "Lumen-1.6.11-portable.zip"
     DIST.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(BUILD.rglob("*")):
@@ -173,7 +183,7 @@ def find_iscc() -> Path:
 def make_installer() -> Path:
     iscc = find_iscc()
     run([str(iscc), "/Qp", str(INSTALLER / "Lumen.iss")])
-    target = DIST / "Lumen-1.6.10-Setup.exe"
+    target = DIST / "Lumen-1.6.11-Setup.exe"
     if not target.exists():
         raise FileNotFoundError(target)
     return target
@@ -186,6 +196,7 @@ def digest(path: Path) -> str:
 def main() -> int:
     prepare()
     compile_app()
+    copy_audio_core()
     make_wizard()
     portable = make_portable()
     installer = make_installer()

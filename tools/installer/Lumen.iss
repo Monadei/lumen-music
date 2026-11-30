@@ -1,8 +1,8 @@
-﻿; Lumen 1.5 — Windows installer (Inno Setup 6)
+; Lumen 1.5 — Windows installer (Inno Setup 6)
 ; Builds a per-user installer: no administrator rights required.
 
 #define AppName "Lumen"
-#define AppVersion "1.6.10"
+#define AppVersion "1.6.11"
 #define AppExe "Lumen.exe"
 #define AppId "{{8B6F5E3A-3C7D-4B5A-9F1D-6A2B7C4D8E90}"
 
@@ -38,11 +38,11 @@ CloseApplicationsFilter={#AppExe}
 RestartApplications=no
 AppMutex=Local\LumenDesktopNative
 SetupLogging=yes
-VersionInfoVersion=1.6.10.0
+VersionInfoVersion=1.6.11.0
 VersionInfoCompany=Lumen
 VersionInfoDescription=Lumen installer
 VersionInfoProductName=Lumen
-VersionInfoProductVersion=1.6.10.0
+VersionInfoProductVersion=1.6.11.0
 VersionInfoCopyright=2026 Lumen
 
 [Languages]
@@ -70,6 +70,7 @@ Type: filesandordirs; Name: "{autoprograms}\Lumen"
 
 [Files]
 Source: "..\..\build\pc-native\Lumen.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\pc-native\LumenAudio.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\build\pc-native\Lumen.exe.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\build\pc-native\Lumen.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\build\pc-native\Microsoft.Web.WebView2.Core.dll"; DestDir: "{app}"; Flags: ignoreversion

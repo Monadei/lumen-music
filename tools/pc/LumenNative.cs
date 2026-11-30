@@ -48,6 +48,8 @@ internal static class LumenNative
 
     private static Mutex mutex;
     private static string dataRoot;
+    internal static string WwwRoot;
+    private static LumenAudioHost audioHost;
     private static string windowStatePath;
     private static Form form;
     private static WebView2 webView;
@@ -315,7 +317,19 @@ internal static class LumenNative
             await webView.EnsureCoreWebView2Async(environment);
 
             CoreWebView2 core = webView.CoreWebView2;
+            WwwRoot = www;
             core.SetVirtualHostNameToFolderMapping(AppHost, www, CoreWebView2HostResourceAccessKind.DenyCors);
+
+            try
+            {
+                audioHost = new LumenAudioHost();
+                core.AddHostObjectToScript("lumenAudio", audioHost);
+            }
+            catch (Exception error)
+            {
+                Log("native audio bridge: " + error.Message);
+                audioHost = null;
+            }
 
             CoreWebView2Settings settings = core.Settings;
             settings.AreDefaultContextMenusEnabled = false;

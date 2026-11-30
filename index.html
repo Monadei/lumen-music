@@ -12,16 +12,16 @@
   <link rel="preload" href="assets/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/material-symbols-rounded.woff2?v=20261129.8" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=20261130.9">
-  <link rel="stylesheet" href="css/app.css?v=20261130.9">
-  <link rel="stylesheet" href="css/player.css?v=20261130.9">
-  <link rel="stylesheet" href="css/desktop.css?v=20261130.9">
-  <link rel="stylesheet" href="css/appearance.css?v=20261130.9">
-  <link rel="stylesheet" href="css/features.css?v=20261130.9">
-  <link rel="stylesheet" href="css/m3.css?v=20261130.9">
-  <link rel="stylesheet" href="css/spotify.css?v=20261130.9">
-  <link rel="stylesheet" href="css/lumen16.css?v=20261130.9">
-  <link rel="stylesheet" href="css/spotify2.css?v=20261130.9">
+  <link rel="stylesheet" href="css/base.css?v=20261130.10">
+  <link rel="stylesheet" href="css/app.css?v=20261130.10">
+  <link rel="stylesheet" href="css/player.css?v=20261130.10">
+  <link rel="stylesheet" href="css/desktop.css?v=20261130.10">
+  <link rel="stylesheet" href="css/appearance.css?v=20261130.10">
+  <link rel="stylesheet" href="css/features.css?v=20261130.10">
+  <link rel="stylesheet" href="css/m3.css?v=20261130.10">
+  <link rel="stylesheet" href="css/spotify.css?v=20261130.10">
+  <link rel="stylesheet" href="css/lumen16.css?v=20261130.10">
+  <link rel="stylesheet" href="css/spotify2.css?v=20261130.10">
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -639,12 +639,17 @@
                       <span class="setting-row__copy"><strong>Горячие клавиши</strong><small>Пробел, стрелки, M, F и другие</small></span>
                       <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></span>
                     </button>
+
+                    <button class="setting-row setting-row--button" id="native-audio-test" type="button" hidden>
+                      <span class="setting-row__copy"><strong>Нативный звук C++</strong><small>WASAPI / miniaudio · проверить движок Windows</small></span>
+                      <span class="setting-row__trailing"><span class="material-symbols-rounded" aria-hidden="true">memory</span></span>
+                    </button>
                   </section>
 
                   <section class="settings-card settings-card--about">
                     <div class="about-brand">
                       <span class="about-brand__mark" data-logo-mark><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-lumen"/></svg></span>
-                      <div><strong>Lumen</strong><span>личный плеер · версия 1.6.0</span></div>
+                      <div><strong>Lumen</strong><span>личный плеер · версия 1.6.11</span></div>
                       <span class="material-symbols-rounded">auto_awesome</span>
                     </div>
                     <p>Музыка в духе Spotify с чёрно-янтарным характером Lumen: локальная фонотека, полные треки из SoundCloud и открытого каталога, приложение для Android и Windows. Данные остаются на устройстве.</p>
@@ -1363,9 +1368,9 @@
   </div>
 
   <noscript><p class="noscript">Для работы прототипа нужен JavaScript.</p></noscript>
-  <script src="js/material-color.js?v=20261130.9"></script>
-  <script src="js/core.js?v=20261130.9"></script>
+  <script src="js/material-color.js?v=20261130.10"></script>
+  <script src="js/core.js?v=20261130.10"></script>
   <script src="js/vendor/hls.min.js?v=1.5.17"></script>
-  <script src="js/app.js?v=20261130.9"></script>
+  <script src="js/app.js?v=20261130.10"></script>
 </body>
 </html>

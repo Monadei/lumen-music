@@ -2387,9 +2387,37 @@
     applyBrandLogo();
   }
 
+  function nativeAudioHost() {
+    try {
+      return window.chrome?.webview?.hostObjects?.lumenAudio || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function testNativeAudio() {
+    const host = nativeAudioHost();
+    if (!host) {
+      showToast("Нативный звук доступен в Windows-приложении Lumen", { icon: "desktop_windows" });
+      return;
+    }
+    try {
+      const result = await host.Play("assets/audio/night-transit.wav");
+      if (Number(result) === 0) {
+        showToast("C++ аудиодвижок играет", { icon: "memory" });
+      } else {
+        showToast("C++ движок не смог открыть файл", { icon: "error", error: true });
+      }
+    } catch {
+      showToast("Не удалось запустить нативный звук", { icon: "error", error: true });
+    }
+  }
+
   function renderSettings() {
     const animations = $("#animations-toggle");
     if (animations) animations.checked = Boolean(state.settings.animations);
+    const nativeAudio = $("#native-audio-test");
+    if (nativeAudio) nativeAudio.hidden = !nativeAudioHost();
     const cloudInput = $("#cloud-api-url");
     if (cloudInput && document.activeElement !== cloudInput) {
       cloudInput.value = state.settings.cloudApiUrl || "";
@@ -8327,7 +8355,7 @@
     });
     $("#cloud-save")?.addEventListener("click", saveCloudApi);
     $("#cloud-test")?.addEventListener("click", testCloudApi);
-    $("#cloud-api-url")?.addEventListener("keydown", (event) => {
+    $("#native-audio-test")?.addEventListener("click", testNativeAudio);    $("#cloud-api-url")?.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
         saveCloudApi();
