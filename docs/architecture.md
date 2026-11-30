@@ -540,3 +540,10 @@ apps/web/
 3. **Рекомендации.** Включаем opt-in плейбек-события и ML — или пока не делаем?
 4. **Первый сервис.** Начинаем с BFF + поиска/каталога (рекомендую) или сразу с Android/Kotlin?
 5. **Репозиторий.** Monorepo `lumen-platform` отдельно или `services/` внутри существующего `Monadei/lumen-music`?
+
+## 10. Статус реализации
+
+- **Готово:** `services/connectors` (Go) — SoundCloud, Internet Archive, Apple previews; `/healthz`, `/readyz`, `/metrics`, `/v1/search`; OpenAPI, Dockerfile, unit-тесты. Проверено живым запросом: `nujabes`, по 3 результата от каждого провайдера.
+- **Следующий шаг:** `services/bff` (Node.js/TypeScript), который подключит connectors к текущему клиенту и даст фичефлаг/fallback.
+- **Отложено:** рекомендации, Kafka/Flink/ClickHouse и Airflow — не включаем, пока нет реальной необходимости и согласия на сбор плейбек-событий.
+- **Репозиторий:** monorepo в `Monadei/lumen-music`, каталог `services/`.
