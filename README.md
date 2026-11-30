@@ -1,76 +1,71 @@
-﻿# Lumen 1.7.0
+# Lumen 1.7.0
 
-**Lumen** — локальный музыкальный плеер. В репозитории две рабочие версии:
-
-- **Android** — мобильный Lumen;
-- **Windows** — отдельный нативный клиент на Kotlin + Compose Desktop
-  с аудиодвижком WASAPI/miniaudio.
+**Lumen** — локальный музыкальный плеер для Android, Windows и Linux.
 
 ## Скачать
 
-| Файл | Что это | Размер | SHA-256 |
+| Файл | Для чего | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `fb63bf79e593aa3c7cacf87ee4722ef7f456c7d33e9cf4e08fc4ab2e9317f457` |
-| [Lumen-1.7.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Setup.exe) | установщик Lumen для Windows 10/11 x64 | 80,3 МБ | `ac2025c08c2b710e7a4e7a9f3626b88a4550166a2a78fb8d3714d6f8024b9b3e` |
-| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | portable-версия без установки | 93,3 МБ | `1d06aaa9d042f7d715011eed19dc3122f86e07a3a5c4ceb191f21c89fbaf486d` |
-| [Lumen-1.7.0-Linux-amd64.deb](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-amd64.deb) | Debian/Ubuntu amd64 | 88,2 МБ | `077261031602dfacf0fa01446bfd076c913dc976f16b28e18d9365a3bd5bbf6c` |
-
-Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
-
-## Android
-
-Lumen Android: локальная библиотека, Hi-Res, теги, тексты, эквалайзер,
-Liquid Glass, Songs / Albums / Artists / Library, поиск, фоновое
-воспроизведение.
-
-Исходники: [`apps/lumen-android`](apps/lumen-android).
-
-## Windows
-
-Нативный клиент, не WebView и не Android-эмулятор:
-
-- локальная библиотека, импорт файлов и папок;
-- MP3, FLAC, WAV, OGG, M4A;
-- теги и обложки, встроенный редактор тегов;
-- тексты песен: встроенные и sidecar `.lrc` с подсветкой строки;
-- избранное и плейлисты;
-- Треки / Альбомы / Артисты / Медиатека, поиск;
-- мини-плеер и полноэкранный плеер;
-- звук через нативный WASAPI/miniaudio.
-
-Установка: скачать `Lumen-1.7.0-Setup.exe`, запустить, пройти мастер.
-Установка в профиль пользователя, без запроса администратора. Данные библиотеки —
-в `%APPDATA%\Lumen`.
-
-Если нужна portable-версия — распаковать `Lumen-1.7.0-Windows-portable.zip`
-и открыть `Lumen.exe`.
-
-Установщик собран Inno Setup и не ставит службы/драйверы. При этом у проекта
-нет платного сертификата подписи кода, поэтому Windows SmartScreen может
-показать предупреждение «Неизвестный издатель». Это не вирус, а отсутствие
-платной подписи; полностью убрать предупреждение можно только сертификатом
-Code Signing/EV.
+| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Android 8.0+ | 34,7 МБ | `fb63bf79e593aa3c7cacf87ee4722ef7f456c7d33e9cf4e08fc4ab2e9317f457` |
+| [Lumen-1.7.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Setup.exe) | Windows 10/11 x64, установщик | 80,3 МБ | `ac2025c08c2b710e7a4e7a9f3626b88a4550166a2a78fb8d3714d6f8024b9b3e` |
+| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | Windows portable | 93,3 МБ | `1d06aaa9d042f7d715011eed19dc3122f86e07a3a5c4ceb191f21c89fbaf486d` |
+| [Lumen-1.7.0-Linux-x86_64.AppImage](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-x86_64.AppImage) | универсальный Linux | 100,2 МБ | `b40cf786e4ef067db4e655c003746e2f8a8b05b1187bebe2903d130dfe6befaa` |
+| [Lumen-1.7.0-Linux-amd64.deb](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-amd64.deb) | Debian / Ubuntu | 88,2 МБ | `c2af38b189877d2497b893cc1a578ec0792b85811235853e1023ac33cec148e8` |
+| [Lumen-1.7.0-Linux-x86_64.rpm](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-x86_64.rpm) | Fedora / RHEL / openSUSE | 99,3 МБ | `8020f8fbd0f2ab36ee290a7b4fbdc0c4cf86262e3ab4a96e9ae726cf416f01a1` |
+| [Lumen-1.7.0-Linux-x64.tar.gz](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-x64.tar.gz) | любой Linux, portable | 99,4 МБ | `bc372e9bbabcf37e8e32e060f2e58119aa361ce889978bf380baa919f0f12c2a` |
 
 ## Linux
 
-Скачать `Lumen-1.7.0-Linux-amd64.deb` и установить:
+**AppImage — подходит для большинства дистрибутивов:**
+
+```bash
+chmod +x Lumen-1.7.0-Linux-x86_64.AppImage
+./Lumen-1.7.0-Linux-x86_64.AppImage
+```
+
+Если в системе нет FUSE:
+
+```bash
+./Lumen-1.7.0-Linux-x86_64.AppImage --appimage-extract-and-run
+```
+
+**Debian / Ubuntu / Mint:**
 
 ```bash
 sudo apt install ./Lumen-1.7.0-Linux-amd64.deb
 ```
 
-Сборка Linux: GitHub Actions workflow `.github/workflows/linux.yml` собирает
-нативный `libLumenAudio.so` через CMake и пакет `.deb` на Ubuntu.
+**Fedora / RHEL / openSUSE:**
 
-Исходники: [`apps/lumen-pc`](apps/lumen-pc). Установщик собирается
-[`installer.iss`](apps/lumen-pc/installer.iss) через Inno Setup.
+```bash
+sudo rpm -i Lumen-1.7.0-Linux-x86_64.rpm
+```
 
-### Что ещё переносится на Windows
+**Любой дистрибутив без пакетного менеджера:**
 
-Эквалайзер/аудиоэффекты, темы оформления и медиаклавиши. Это следующий этап
-развития PC-клиента.
+```bash
+tar -xzf Lumen-1.7.0-Linux-x64.tar.gz
+./Lumen/Lumen
+```
+
+Нужен x86_64 Linux с glibc и рабочим PulseAudio/ALSA. JVM и нативный
+`libLumenAudio.so` уже внутри пакетов.
+
+## Android
+
+Lumen Android: локальная библиотека, Hi-Res, теги, тексты, эквалайзер,
+Liquid Glass, Songs / Albums / Artists / Library, поиск, фоновое
+воспроизведение. Исходники: [`apps/lumen-android`](apps/lumen-android).
+
+## Windows
+
+Установщик Inno Setup, per-user, без администратора. Portable-версия —
+распаковать и запустить `Lumen.exe`. Без платного Code Signing сертификата
+SmartScreen может показать «Неизвестный издатель»; это не вирус.
+
+Исходники: [`apps/lumen-pc`](apps/lumen-pc).
 
 ## Лицензия
 
-Android-часть распространяется под **GPL-3.0**. Полный текст — [`LICENSE`](LICENSE),
-сведения об авторах — [`NOTICE`](apps/lumen-android/NOTICE).
+Android-часть — **GPL-3.0**, текст в [`LICENSE`](LICENSE), авторы —
+[`NOTICE`](apps/lumen-android/NOTICE). Windows/Linux-клиент — Lumen.
