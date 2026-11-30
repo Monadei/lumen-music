@@ -354,6 +354,7 @@
       remote: null,
       lastSent: 0,
       syncTimer: 0,
+      retryTimer: 0,
     },
     jamJoinOpen: false,
     authTab: "login",
@@ -1309,6 +1310,10 @@
 
   function playCurrent() {
     if (!state.currentTrack) return;
+    const duration = Number(audio.duration);
+    if (audio.ended || (Number.isFinite(duration) && duration > 0 && audio.currentTime >= duration - 0.1)) {
+      try { audio.currentTime = 0; } catch { /* not seekable yet */ }
+    }
     app.classList.add("is-loading");
     if (state.eq.enabled) {
       ensureEqGraph().then(applyEqGains).catch(() => {});
@@ -5224,7 +5229,7 @@
     return promise;
   }
 
-  async function probeHlsAvailability(playlistUrl, timeout = 8000) {
+  async function probeHlsAvailability(playlistUrl, timeout = 15000) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeout);
     try {
@@ -7291,6 +7296,11 @@
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun.sipnet.ru:3478" },
+    // Public TURN relays make the room work behind symmetric NAT and mobile
+    // carriers, where STUN-only WebRTC never establishes a direct path.
+    { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
   ];
 
   function jamCode() {
@@ -7345,6 +7355,23 @@
     return source;
   }
 
+  function jamWaitSourceOpen(source, timeout = 3500) {
+    if (!source || source.readyState === 1) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        source.removeEventListener("open", onOpen);
+        resolve(value);
+      };
+      const onOpen = () => finish(true);
+      const timer = window.setTimeout(() => finish(false), timeout);
+      source.addEventListener("open", onOpen);
+    });
+  }
+
   function jamCloseSignals() {
     state.jam.sources.forEach((source) => {
       try { source.close(); } catch { /* already closed */ }
@@ -7352,7 +7379,7 @@
     state.jam.sources = [];
   }
 
-  async function jamWaitIce(pc, timeout = 2600) {
+  async function jamWaitIce(pc, timeout = 4500) {
     if (pc.iceGatheringState === "complete") return;
     await new Promise((resolve) => {
       const timer = window.setTimeout(done, timeout);
@@ -7500,6 +7527,8 @@
     jam.guestSession = "";
     jam.remote = null;
     window.clearInterval(jam.syncTimer);
+    window.clearInterval(jam.retryTimer);
+    jam.retryTimer = 0;
   }
 
   async function jamCreate() {
@@ -7532,12 +7561,19 @@
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           await jamWaitIce(pc);
-          await jamPublish(jamTopic("offer"), {
+          const offerPayload = {
             kind: "offer",
             session: message.session,
             ts: Date.now(),
             sdp: pc.localDescription.sdp,
-          });
+          };
+          // The guest may still be opening its SSE stream. Repeat the offer so
+          // a fast first publish cannot be lost.
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            await jamPublish(jamTopic("offer"), { ...offerPayload, ts: Date.now() });
+            if (jam.channel?.readyState === "open") break;
+            await new Promise((resolve) => window.setTimeout(resolve, 1000));
+          }
         } catch {
           jamStatus("Не удалось отправить приглашение");
         }
@@ -7587,7 +7623,7 @@
           renderJam();
         }
       };
-      jamSubscribe(jamTopic("offer"), async (message) => {
+      const offerSource = jamSubscribe(jamTopic("offer"), async (message) => {
         if (message.kind !== "offer" || message.session !== jam.session) return;
         if (pc.signalingState !== "stable") return;
         try {
@@ -7616,7 +7652,14 @@
         }
         renderJam();
       });
-      await jamPublish(jamTopic("join"), { kind: "join", session: jam.session, ts: Date.now() });
+      // Do not publish `join` before the offer stream is open, otherwise the
+      // host can answer into the void on a cold ntfy connection.
+      await jamWaitSourceOpen(offerSource);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await jamPublish(jamTopic("join"), { kind: "join", session: jam.session, ts: Date.now() });
+        if (state.jam.channel?.readyState === "open") break;
+        await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      }
       jam.loading = false;
       renderJam();
       window.setTimeout(() => {

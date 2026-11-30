@@ -2,7 +2,7 @@
 ; Builds a per-user installer: no administrator rights required.
 
 #define AppName "Lumen"
-#define AppVersion "1.6.8"
+#define AppVersion "1.6.9"
 #define AppExe "Lumen.exe"
 #define AppId "{{8B6F5E3A-3C7D-4B5A-9F1D-6A2B7C4D8E90}"
 
@@ -38,11 +38,11 @@ CloseApplicationsFilter={#AppExe}
 RestartApplications=no
 AppMutex=Local\LumenDesktopNative
 SetupLogging=yes
-VersionInfoVersion=1.6.8.0
+VersionInfoVersion=1.6.9.0
 VersionInfoCompany=Lumen
 VersionInfoDescription=Lumen installer
 VersionInfoProductName=Lumen
-VersionInfoProductVersion=1.6.8.0
+VersionInfoProductVersion=1.6.9.0
 VersionInfoCopyright=2026 Lumen
 
 [Languages]
