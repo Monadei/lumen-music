@@ -25,3 +25,8 @@ android/debug.keystore
 .idea/
 Thumbs.db
 desktop.ini
+
+# Go build output
+**/bin/
+*.test
+coverage.out
