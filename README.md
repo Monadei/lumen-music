@@ -13,7 +13,7 @@
 | [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `fb63bf79e593aa3c7cacf87ee4722ef7f456c7d33e9cf4e08fc4ab2e9317f457` |
 | [Lumen-1.7.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Setup.exe) | установщик Lumen для Windows 10/11 x64 | 80,3 МБ | `ac2025c08c2b710e7a4e7a9f3626b88a4550166a2a78fb8d3714d6f8024b9b3e` |
 | [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | portable-версия без установки | 93,3 МБ | `1d06aaa9d042f7d715011eed19dc3122f86e07a3a5c4ceb191f21c89fbaf486d` |
-| [Lumen-1.7.0-Linux-amd64.deb](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-amd64.deb) | Debian/Ubuntu amd64 | 88,2 МБ | `fb275a01e741c3de6f10b4db05df9aeab0ec223e36db72c1d111045306382110` |
+| [Lumen-1.7.0-Linux-amd64.deb](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Linux-amd64.deb) | Debian/Ubuntu amd64 | 88,2 МБ | `077261031602dfacf0fa01446bfd076c913dc976f16b28e18d9365a3bd5bbf6c` |
 
 Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
 
