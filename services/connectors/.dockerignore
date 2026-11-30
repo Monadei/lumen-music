@@ -1,6 +1,0 @@
-.git
-.gitignore
-Makefile
-README.md
-openapi.yaml
-*_test.go
