@@ -42,6 +42,34 @@ jobs:
           tar -czf linux-dist/Lumen-1.7.0-linux-x64.tar.gz \
             -C apps/lumen-pc/build/compose/binaries/main/app Lumen
 
+      - name: Build AppImage
+        run: |
+          set -e
+          curl -L --fail --retry 3 -o appimagetool \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          rm -rf AppDir
+          mkdir -p AppDir/usr/lib/lumen
+          cp -a apps/lumen-pc/build/compose/binaries/main/app/Lumen/. AppDir/usr/lib/lumen/
+          printf '%s\n' \
+            '#!/bin/sh' \
+            'HERE="$(dirname "$(readlink -f "$0")")"' \
+            'exec "$HERE/usr/lib/lumen/Lumen" "$@"' \
+            > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          printf '%s\n' \
+            '[Desktop Entry]' \
+            'Name=Lumen' \
+            'Exec=lumen' \
+            'Icon=lumen' \
+            'Type=Application' \
+            'Categories=AudioVideo;Audio;' \
+            'Terminal=false' \
+            > AppDir/lumen.desktop
+          cp apps/lumen-pc/src/main/resources/icon.png AppDir/lumen.png
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir \
+            linux-dist/Lumen-1.7.0-x86_64.AppImage
+
       - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:
@@ -49,6 +77,6 @@ jobs:
           path: |
             apps/lumen-pc/build/compose/binaries/main/deb/*.deb
             apps/lumen-pc/build/compose/binaries/main/rpm/*.rpm
-            apps/lumen-pc/build/compose/binaries/main/appimage/*.AppImage
+            linux-dist/*.AppImage
             linux-dist/*.tar.gz
           if-no-files-found: error
