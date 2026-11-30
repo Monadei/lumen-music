@@ -83,6 +83,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ImageBitmap
@@ -282,8 +283,9 @@ private fun App() {
     val rows = buildRows(mode, visibleTracks, favorites.toSet())
 
     Box(Modifier.fillMaxSize().background(Ink)) {
-        if (liquidGlass && current != null) {
-            val bytes = current!!.artBytes
+        if (liquidGlass) {
+            AmbientBackdrop(current)
+            val bytes = current?.artBytes
             if (bytes != null) {
                 val backdrop = remember(current!!.path) {
                     runCatching { SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
@@ -293,7 +295,7 @@ private fun App() {
                         backdrop,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().blur(70.dp).alpha(0.30f),
+                        modifier = Modifier.fillMaxSize().blur(70.dp).alpha(0.35f),
                     )
                 }
             }
@@ -302,7 +304,7 @@ private fun App() {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    listOf(Color(0x99191611), Color(0xE6050505))
+                    listOf(Color(0x22000000), Color(0x99050505))
                 )
             )
         )
@@ -514,6 +516,42 @@ private fun App() {
 }
 
 @Composable
+private fun AmbientBackdrop(track: Track?) {
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(Ink)
+        val w = size.width
+        val h = size.height
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xCC8A5A36), Color(0x00000000)),
+                center = Offset(w * 0.18f, h * 0.18f),
+                radius = w * 0.75f,
+            ),
+            radius = w * 0.75f,
+            center = Offset(w * 0.18f, h * 0.18f),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xAA3B4E6B), Color(0x00000000)),
+                center = Offset(w * 0.85f, h * 0.25f),
+                radius = w * 0.65f,
+            ),
+            radius = w * 0.65f,
+            center = Offset(w * 0.85f, h * 0.25f),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x995A3E2A), Color(0x00000000)),
+                center = Offset(w * 0.55f, h * 0.95f),
+                radius = w * 0.75f,
+            ),
+            radius = w * 0.75f,
+            center = Offset(w * 0.55f, h * 0.95f),
+        )
+    }
+}
+
+@Composable
 private fun Sidebar(
     mode: Mode,
     trackCount: Int,
@@ -526,8 +564,8 @@ private fun Sidebar(
 ) {
     Column(
         Modifier.width(232.dp).fillMaxHeight()
-            .background(if (glass) Color(0xB3080808) else Color(0xFF080808))
-            .border(1.dp, if (glass) Color(0x22FFFFFF) else Color.Transparent)
+            .background(if (glass) Color(0x80080808) else Color(0xFF080808))
+            .border(1.dp, if (glass) Color(0x38FFFFFF) else Color.Transparent)
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -625,8 +663,8 @@ private fun NowPlayingBar(
 ) {
     Column(
         Modifier.fillMaxWidth()
-            .background(if (glass) Color(0xD90C0C0C) else Color(0xFF0C0C0C))
-            .border(1.dp, if (glass) Color(0x22FFFFFF) else Color.Transparent)
+            .background(if (glass) Color(0xB30C0C0C) else Color(0xFF0C0C0C))
+            .border(1.dp, if (glass) Color(0x38FFFFFF) else Color.Transparent)
     ) {
         val fraction = if (duration > 0) (position / duration).coerceIn(0.0, 1.0) else 0.0
         Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFF202020))) {
