@@ -1,4 +1,4 @@
-# Lumen 1.7.0
+﻿# Lumen 1.7.0
 
 **Lumen** — музыкальный плеер для Android. Эта версия собрана на полноценном
 движке MusicBeat: локальная библиотека, Hi-Res, теги, тексты, эквалайзер,
@@ -8,7 +8,7 @@ Liquid Glass и все экраны MusicBeat.
 
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
-| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `67fd1cda07b93001ad79677de5009e2b251d54413163a81fdc3cf28ecb5b9db7` |
+| [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `212edcbb8f6069d741197ff824c109bdbfa78ba4131f6b61a61e033f078a11c4` |
 
 Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
 
