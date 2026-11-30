@@ -2884,10 +2884,27 @@
       return;
     }
     if (kind === "idle") {
-      stateNode.innerHTML = `<div class="state-card state-card--search">
-        <span class="state-card__icon">${icon("travel_explore")}</span>
-        <strong>Что хочешь послушать?</strong>
-        <p>Один запрос сразу по SoundCloud, YouTube Music и Internet Archive. Начни вводить название — результаты появятся сами.</p>
+      const genres = [
+        { query: "lo-fi", label: "Lo-Fi" },
+        { query: "hip-hop", label: "Hip-Hop" },
+        { query: "electronic", label: "Электроника" },
+        { query: "chill", label: "Chill" },
+        { query: "rock", label: "Рок" },
+        { query: "jazz", label: "Джаз" },
+        { query: "phonk", label: "Phonk" },
+        { query: "ambient", label: "Ambient" },
+      ];
+      stateNode.innerHTML = `<div class="search-browse">
+        <div class="search-browse__head">
+          <h2>Обзор</h2>
+          <p>Выбери настроение или начни вводить название.</p>
+        </div>
+        <div class="search-categories">
+          ${genres.map((genre) => `<button class="search-category" type="button" data-catalog-query="${escapeHtml(genre.query)}">
+            <span>${escapeHtml(genre.label)}</span>
+            <i aria-hidden="true">${icon("graphic_eq")}</i>
+          </button>`).join("")}
+        </div>
       </div>`;
       return;
     }

@@ -25,8 +25,8 @@ ANDROID_JAR = SDK / "platforms" / "android-34" / "android.jar"
 KEYSTORE = ANDROID / "debug.keystore"
 
 WEB_FILES = ["index.html", "manifest.webmanifest", "sw.js", "css", "js", "assets"]
-VERSION_CODE = "25"
-VERSION_NAME = "1.6.3"
+VERSION_CODE = "26"
+VERSION_NAME = "1.6.4"
 APK_NAME = f"Lumen-{VERSION_NAME}.apk"
 
 

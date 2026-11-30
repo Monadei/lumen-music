@@ -1643,3 +1643,108 @@ html body:not(.glass-on) .tabbar {
     font-size: 14.5px;
   }
 }
+
+/* Single search field + Spotify-like browse categories -------------------- */
+
+@media (min-width: 901px) {
+  .screen[data-screen="catalog"] #catalog-search-form {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .screen[data-screen="catalog"] .screen-kicker,
+  .screen[data-screen="catalog"] #catalog-source-hint {
+    display: none;
+  }
+
+  .screen[data-screen="catalog"] .screen-heading {
+    padding-bottom: 10px;
+  }
+}
+
+.search-browse {
+  padding: 6px 0 20px;
+}
+
+.search-browse__head {
+  margin-bottom: 12px;
+}
+
+.search-browse__head h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.search-browse__head p {
+  margin: 0;
+  color: var(--sp-muted);
+  font-size: 12.5px;
+}
+
+.search-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.search-category {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 78px;
+  overflow: hidden;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #2a2620;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+
+.search-category span {
+  position: relative;
+  z-index: 1;
+}
+
+.search-category i {
+  position: absolute;
+  right: -4px;
+  bottom: -8px;
+  opacity: 0.28;
+  transform: rotate(-18deg);
+}
+
+.search-category i .material-symbols-rounded {
+  font-size: 58px;
+  font-variation-settings: "FILL" 1;
+}
+
+.search-category:nth-child(8n + 1) { background: linear-gradient(135deg, #8f3d1f, #d17445); }
+.search-category:nth-child(8n + 2) { background: linear-gradient(135deg, #3b2d69, #7e63c9); }
+.search-category:nth-child(8n + 3) { background: linear-gradient(135deg, #1f4a5c, #3b8ca8); }
+.search-category:nth-child(8n + 4) { background: linear-gradient(135deg, #294a35, #5a9868); }
+.search-category:nth-child(8n + 5) { background: linear-gradient(135deg, #5d2430, #b35463); }
+.search-category:nth-child(8n + 6) { background: linear-gradient(135deg, #6a4a16, #b88a3e); }
+.search-category:nth-child(8n + 7) { background: linear-gradient(135deg, #44285c, #8d5bb0); }
+.search-category:nth-child(8n + 8) { background: linear-gradient(135deg, #313a46, #66768a); }
+
+.search-category:hover {
+  filter: brightness(1.08);
+}
+
+@media (min-width: 901px) {
+  .search-categories {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .search-category {
+    min-height: 92px;
+    font-size: 18px;
+  }
+}
