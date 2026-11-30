@@ -991,6 +991,21 @@
     if (forward) forward.disabled = screenForward.length === 0;
   }
 
+  function navigateBack() {
+    const previous = screenHistory.pop();
+    if (previous && previous !== state.screen) {
+      screenForward.push(state.screen);
+      goTo(previous, { fromHistory: true });
+      updateDesktopNav();
+      return true;
+    }
+    if (state.screen !== "home") {
+      goTo("home");
+      return true;
+    }
+    return false;
+  }
+
   function goTo(screen, options = {}) {
     if (!SCREEN_ORDER.includes(screen)) return;
     const previous = state.screen;
@@ -2885,14 +2900,14 @@
     }
     if (kind === "idle") {
       const genres = [
-        { query: "lo-fi", label: "Lo-Fi" },
-        { query: "hip-hop", label: "Hip-Hop" },
-        { query: "electronic", label: "Электроника" },
-        { query: "chill", label: "Chill" },
-        { query: "rock", label: "Рок" },
-        { query: "jazz", label: "Джаз" },
-        { query: "phonk", label: "Phonk" },
-        { query: "ambient", label: "Ambient" },
+        { query: "lo-fi", label: "Lo-Fi", cover: "assets/covers/night-transit.svg" },
+        { query: "hip-hop", label: "Hip-Hop", cover: "assets/covers/afterglow.svg" },
+        { query: "electronic", label: "Электроника", cover: "assets/covers/weightless.svg" },
+        { query: "chill", label: "Chill", cover: "assets/covers/night-transit.svg" },
+        { query: "rock", label: "Рок", cover: "assets/covers/afterglow.svg" },
+        { query: "jazz", label: "Джаз", cover: "assets/covers/weightless.svg" },
+        { query: "phonk", label: "Phonk", cover: "assets/covers/afterglow.svg" },
+        { query: "ambient", label: "Ambient", cover: "assets/covers/night-transit.svg" },
       ];
       stateNode.innerHTML = `<div class="search-browse">
         <div class="search-browse__head">
@@ -2902,6 +2917,7 @@
         <div class="search-categories">
           ${genres.map((genre) => `<button class="search-category" type="button" data-catalog-query="${escapeHtml(genre.query)}">
             <span>${escapeHtml(genre.label)}</span>
+            <img class="search-category__art" src="${escapeHtml(genre.cover)}" alt="" loading="lazy">
             <i aria-hidden="true">${icon("graphic_eq")}</i>
           </button>`).join("")}
         </div>
@@ -8061,18 +8077,15 @@
     $("#profile-page-avatar")?.addEventListener("click", () => currentAccount() ? openProfileSheet() : openAuth("login"));
     $("#profile-page-edit")?.addEventListener("click", () => currentAccount() ? openProfileSheet() : openAuth("login"));
     $("#profile-page-auth")?.addEventListener("click", () => openAuth("login"));
-    $("#profile-page-back")?.addEventListener("click", () => goTo("home"));
+    $("#profile-page-back")?.addEventListener("click", () => navigateBack());
     $("#profile-page-settings")?.addEventListener("click", () => goTo("settings"));
     $("#profile-page-logout")?.addEventListener("click", () => {
       logoutProfile();
       renderProfileScreen();
     });
     $("#desktop-back")?.addEventListener("click", () => {
-      const previous = screenHistory.pop();
-      if (!previous) return;
-      if (state.screen !== previous) screenForward.push(state.screen);
-      goTo(previous, { fromHistory: true });
-      updateDesktopNav();
+      if (!screenHistory.length) return;
+      navigateBack();
     });
     $("#desktop-forward")?.addEventListener("click", () => {
       const next = screenForward.pop();
@@ -9010,8 +9023,7 @@
       const layer = $(".sheet-layer.is-open");
       if (layer) { closeLayer(layer.id.replace(/-layer$/, "")); return true; }
       if (state.playerOpen) { closePlayer(); return true; }
-      if (state.screen !== "home") { goTo("home"); return true; }
-      return false;
+      return navigateBack();
     };
     window.LumenNativeCommand = (command) => {
       if (command === "toggle") togglePlayback();
