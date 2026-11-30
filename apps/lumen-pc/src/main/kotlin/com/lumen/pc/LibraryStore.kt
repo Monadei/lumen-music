@@ -44,6 +44,7 @@ object LibraryStore {
     private val libraryFile: File get() = File(root, "library.json")
     private val favoritesFile: File get() = File(root, "favorites.txt")
     private val playlistsFile: File get() = File(root, "playlists.json")
+    private val settingsFile: File get() = File(root, "settings.properties")
     private val artworkDir: File by lazy { File(root, "artwork").apply { mkdirs() } }
 
     fun load(): MutableList<Track> {
@@ -73,6 +74,22 @@ object LibraryStore {
 
     fun saveFavorites(paths: Set<String>) {
         runCatching { favoritesFile.writeText(paths.joinToString("\n"), Charsets.UTF_8) }
+    }
+
+    fun loadGlass(): Boolean = runCatching {
+        if (!settingsFile.isFile) true
+        else java.util.Properties().apply { settingsFile.inputStream().use { load(it) } }
+            .getProperty("liquidGlass", "true").toBoolean()
+    }.getOrDefault(true)
+
+    fun saveGlass(enabled: Boolean) {
+        runCatching {
+            java.util.Properties().apply {
+                settingsFile.takeIf { it.isFile }?.inputStream()?.use { load(it) }
+                setProperty("liquidGlass", enabled.toString())
+                settingsFile.outputStream().use { store(it, "Lumen settings") }
+            }
+        }
     }
 
     fun loadPlaylists(): MutableList<Playlist> {

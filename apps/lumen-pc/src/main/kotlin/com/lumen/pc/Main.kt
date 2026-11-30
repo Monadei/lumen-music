@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +59,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -76,6 +79,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -176,6 +181,7 @@ private fun App() {
     var editingTrack by remember { mutableStateOf<Track?>(null) }
     var playlistTarget by remember { mutableStateOf<Track?>(null) }
     var playlistsOpen by remember { mutableStateOf(false) }
+    var liquidGlass by remember { mutableStateOf(LibraryStore.loadGlass()) }
 
     DisposableEffect(Unit) {
         NativeAudio.init()
@@ -275,7 +281,33 @@ private fun App() {
     }
     val rows = buildRows(mode, visibleTracks, favorites.toSet())
 
-    Column(Modifier.fillMaxSize().background(Ink)) {
+    Box(Modifier.fillMaxSize()) {
+        if (liquidGlass && current != null) {
+            val bytes = current!!.artBytes
+            if (bytes != null) {
+                val backdrop = remember(current!!.path) {
+                    runCatching { SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
+                }
+                if (backdrop != null) {
+                    Image(
+                        backdrop,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().blur(70.dp).alpha(0.30f),
+                    )
+                }
+            }
+        }
+    Column(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(
+                    if (liquidGlass) Color(0x33191611) else Color(0xFF0A0A0A),
+                    Color(0xCC050505),
+                )
+            )
+        )
+    ) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
             Sidebar(
                 mode = mode,
@@ -285,6 +317,7 @@ private fun App() {
                 onImport = { chooseFiles()?.let(::importFiles) },
                 onFolder = { chooseFolder()?.let(::importFolder) },
                 onSettings = { settingsOpen = true },
+                glass = liquidGlass,
             )
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 ContentHeader(
@@ -352,10 +385,12 @@ private fun App() {
                     if (favorites.contains(path)) favorites.remove(path) else favorites.add(path)
                     LibraryStore.saveFavorites(favorites.toSet())
                 },
+                glass = liquidGlass,
             )
         }
     }
 
+    }
     if (showPlayer && current != null) {
         FullPlayer(
             track = current!!,
@@ -452,6 +487,11 @@ private fun App() {
                 chooseFolder()?.let(::importFolder)
             },
             onPlaylists = { playlistsOpen = true },
+            glass = liquidGlass,
+            onGlass = {
+                liquidGlass = it
+                LibraryStore.saveGlass(it)
+            },
             onClear = {
                 tracks.clear()
                 current = null
@@ -482,9 +522,13 @@ private fun Sidebar(
     onImport: () -> Unit,
     onFolder: () -> Unit,
     onSettings: () -> Unit,
+    glass: Boolean,
 ) {
     Column(
-        Modifier.width(232.dp).fillMaxHeight().background(Color(0xFF080808)).padding(16.dp),
+        Modifier.width(232.dp).fillMaxHeight()
+            .background(if (glass) Color(0xB3080808) else Color(0xFF080808))
+            .border(1.dp, if (glass) Color(0x22FFFFFF) else Color.Transparent)
+            .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LumenMark(24.dp)
@@ -577,8 +621,13 @@ private fun NowPlayingBar(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onFavorite: () -> Unit,
+    glass: Boolean,
 ) {
-    Column(Modifier.fillMaxWidth().background(Color(0xFF0C0C0C))) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(if (glass) Color(0xD90C0C0C) else Color(0xFF0C0C0C))
+            .border(1.dp, if (glass) Color(0x22FFFFFF) else Color.Transparent)
+    ) {
         val fraction = if (duration > 0) (position / duration).coerceIn(0.0, 1.0) else 0.0
         Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFF202020))) {
             Box(Modifier.fillMaxWidth(fraction.toFloat()).fillMaxHeight().background(Paper))
@@ -1137,16 +1186,32 @@ private fun SettingsDialog(
     onFiles: () -> Unit,
     onFolder: () -> Unit,
     onPlaylists: () -> Unit,
+    glass: Boolean,
+    onGlass: (Boolean) -> Unit,
     onClear: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onClose,
-        containerColor = Panel,
+        containerColor = if (glass) Color(0xF00E0E0E) else Panel,
         titleContentColor = Paper,
         textContentColor = Muted,
         title = { Text("Lumen 1.7.0") },
         text = {
             Column {
+                Text("ВНЕШНИЙ ВИД", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Liquid Glass", color = Paper, fontSize = 13.sp)
+                        Text("Полупрозрачные панели и живой фон", color = Muted, fontSize = 10.sp)
+                    }
+                    Switch(checked = glass, onCheckedChange = onGlass)
+                }
+                HorizontalDivider(color = Color(0xFF252525))
+                Spacer(Modifier.height(10.dp))
+                Text("БИБЛИОТЕКА", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
                 Text("Треков в библиотеке: $trackCount", color = Muted)
                 Text(if (audioAvailable) "Аудиодвижок: WASAPI / miniaudio" else "Аудиодвижок недоступен", color = Muted)
                 Spacer(Modifier.height(12.dp))
