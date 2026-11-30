@@ -281,7 +281,7 @@ private fun App() {
     }
     val rows = buildRows(mode, visibleTracks, favorites.toSet())
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(Ink)) {
         if (liquidGlass && current != null) {
             val bytes = current!!.artBytes
             if (bytes != null) {
@@ -298,16 +298,16 @@ private fun App() {
                 }
             }
         }
-    Column(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(
-                    if (liquidGlass) Color(0x33191611) else Color(0xFF0A0A0A),
-                    Color(0xCC050505),
+    if (liquidGlass) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color(0x99191611), Color(0xE6050505))
                 )
             )
         )
-    ) {
+    }
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
             Sidebar(
                 mode = mode,
