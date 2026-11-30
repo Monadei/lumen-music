@@ -1,4 +1,4 @@
-package com.lumen.pc
+﻿package com.lumen.pc
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -21,6 +21,13 @@ data class Track(
     fun displaySubtitle(): String = artist.ifBlank { "Неизвестный исполнитель" }
 }
 
+data class LyricLine(val seconds: Double, val text: String)
+
+data class Playlist(
+    val name: String = "",
+    val paths: MutableList<String> = mutableListOf(),
+)
+
 object LibraryStore {
     private val gson: Gson = GsonBuilder()
         .excludeFieldsWithModifiers(java.lang.reflect.Modifier.TRANSIENT)
@@ -35,6 +42,8 @@ object LibraryStore {
     }
 
     private val libraryFile: File get() = File(root, "library.json")
+    private val favoritesFile: File get() = File(root, "favorites.txt")
+    private val playlistsFile: File get() = File(root, "playlists.json")
     private val artworkDir: File by lazy { File(root, "artwork").apply { mkdirs() } }
 
     fun load(): MutableList<Track> {
@@ -55,6 +64,67 @@ object LibraryStore {
         runCatching {
             libraryFile.writeText(gson.toJson(tracks), Charsets.UTF_8)
         }
+    }
+
+    fun loadFavorites(): MutableSet<String> {
+        if (!favoritesFile.isFile) return mutableSetOf()
+        return favoritesFile.readLines().filter { it.isNotBlank() }.toMutableSet()
+    }
+
+    fun saveFavorites(paths: Set<String>) {
+        runCatching { favoritesFile.writeText(paths.joinToString("\n"), Charsets.UTF_8) }
+    }
+
+    fun loadPlaylists(): MutableList<Playlist> {
+        if (!playlistsFile.isFile) return mutableListOf()
+        return runCatching {
+            gson.fromJson(playlistsFile.readText(Charsets.UTF_8), Array<Playlist>::class.java).toMutableList()
+        }.getOrDefault(mutableListOf())
+    }
+
+    fun savePlaylists(playlists: List<Playlist>) {
+        runCatching { playlistsFile.writeText(gson.toJson(playlists), Charsets.UTF_8) }
+    }
+
+    fun writeTags(track: Track, title: String, artist: String, album: String): Track? {
+        return runCatching {
+            val audio = AudioFileIO.read(File(track.path))
+            val tag = audio.tagOrCreateAndSetDefault
+            tag.setField(FieldKey.TITLE, title)
+            tag.setField(FieldKey.ARTIST, artist)
+            tag.setField(FieldKey.ALBUM, album)
+            AudioFileIO.write(audio)
+            track.copy(title = title, artist = artist, album = album)
+        }.getOrNull()
+    }
+
+    fun readLyrics(track: Track): List<LyricLine> {
+        val sidecar = File(track.path).parentFile?.let { dir ->
+            File(dir, File(track.path).nameWithoutExtension + ".lrc")
+        }
+        val raw = when {
+            sidecar?.isFile == true -> sidecar.readText(Charsets.UTF_8)
+            else -> runCatching {
+                val audio = AudioFileIO.read(File(track.path))
+                audio.tag?.getFirst(FieldKey.LYRICS).orEmpty()
+            }.getOrDefault("")
+        }
+        if (raw.isBlank()) return emptyList()
+        val timed = mutableListOf<LyricLine>()
+        val plain = mutableListOf<LyricLine>()
+        raw.lineSequence().forEach { line ->
+            val match = Regex("""^\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?]\s*(.*)$""").find(line.trim())
+            if (match != null) {
+                val minutes = match.groupValues[1].toIntOrNull() ?: 0
+                val seconds = match.groupValues[2].toIntOrNull() ?: 0
+                val fraction = match.groupValues[3].let { if (it.isBlank()) 0.0 else "0.$it".toDouble() }
+                val text = match.groupValues[4].trim()
+                if (text.isNotEmpty()) timed.add(LyricLine(minutes * 60 + seconds + fraction, text))
+            } else if (line.isNotBlank() && !line.startsWith("[") && !line.startsWith("{")) {
+                plain.add(LyricLine(-1.0, line.trim()))
+            }
+        }
+        return if (timed.isNotEmpty()) timed.sortedBy { it.seconds } else plain
     }
 
     fun addFiles(files: List<File>): List<Track> = files.mapNotNull { readMetadata(it) }

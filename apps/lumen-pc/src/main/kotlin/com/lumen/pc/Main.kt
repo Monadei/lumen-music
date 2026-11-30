@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +32,9 @@ import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -37,11 +42,15 @@ import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -151,6 +160,11 @@ fun main() = application {
 private fun App() {
     val scope = rememberCoroutineScope()
     val tracks = remember { mutableStateListOf<Track>() }
+    val favorites = remember { mutableStateListOf<String>() }
+    val playlists = remember { mutableStateListOf<Playlist>() }
+    var editingTrack by remember { mutableStateOf<Track?>(null) }
+    var playlistTarget by remember { mutableStateOf<Track?>(null) }
+    var playlistsOpen by remember { mutableStateOf(false) }
     var mode by remember { mutableStateOf(Mode.SONGS) }
     var query by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
@@ -173,6 +187,8 @@ private fun App() {
     LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) { LibraryStore.load() }
         tracks.addAll(loaded)
+        favorites.addAll(LibraryStore.loadFavorites())
+        playlists.addAll(LibraryStore.loadPlaylists())
     }
 
     LaunchedEffect(Unit) {
@@ -294,7 +310,17 @@ private fun App() {
                         ),
                     ) {
                         items(rows, key = { it.track.path + it.title }) { row ->
-                            TrackRow(row) { playTrack(row.track, row.queue) }
+                            TrackRow(
+                                row = row,
+                                favorite = favorites.contains(row.track.path),
+                                onFavorite = {
+                                    if (favorites.contains(row.track.path)) favorites.remove(row.track.path)
+                                    else favorites.add(row.track.path)
+                                    LibraryStore.saveFavorites(favorites.toSet())
+                                },
+                                onEdit = { editingTrack = row.track },
+                                onPlaylist = { playlistTarget = row.track },
+                            ) { playTrack(row.track, row.queue) }
                         }
                     }
                 }
@@ -348,6 +374,71 @@ private fun App() {
                     NativeAudio.seek(seconds)
                     position = seconds
                 },
+                favorite = favorites.contains(current!!.path),
+                onFavorite = {
+                    val path = current!!.path
+                    if (favorites.contains(path)) favorites.remove(path) else favorites.add(path)
+                    LibraryStore.saveFavorites(favorites.toSet())
+                },
+                onEdit = { editingTrack = current },
+                onPlaylist = { playlistTarget = current },
+            )
+        }
+
+        playlistTarget?.let { track ->
+            AddToPlaylistDialog(
+                track = track,
+                playlists = playlists,
+                onDismiss = { playlistTarget = null },
+                onAdd = { playlist ->
+                    if (playlist.paths.none { it == track.path }) playlist.paths.add(track.path)
+                    LibraryStore.savePlaylists(playlists)
+                    playlistTarget = null
+                },
+                onCreate = { name ->
+                    val playlist = Playlist(name = name)
+                    playlist.paths.add(track.path)
+                    playlists.add(playlist)
+                    LibraryStore.savePlaylists(playlists)
+                    playlistTarget = null
+                },
+            )
+        }
+
+        if (playlistsOpen) {
+            PlaylistsDialog(
+                playlists = playlists,
+                tracks = tracks,
+                onDismiss = { playlistsOpen = false },
+                onPlay = { playlist ->
+                    val items = playlist.paths.mapNotNull { path -> tracks.find { it.path == path } }
+                    if (items.isNotEmpty()) {
+                        playTrack(items.first(), items)
+                        playlistsOpen = false
+                    }
+                },
+                onDelete = { playlist ->
+                    playlists.remove(playlist)
+                    LibraryStore.savePlaylists(playlists)
+                },
+            )
+        }
+
+        editingTrack?.let { track ->
+            EditTagsDialog(
+                track = track,
+                onDismiss = { editingTrack = null },
+                onSave = { title, artist, album ->
+                    val updated = LibraryStore.writeTags(track, title, artist, album)
+                    if (updated != null) {
+                        val index = tracks.indexOfFirst { it.path == updated.path }
+                        if (index >= 0) tracks[index] = updated
+                        if (current?.path == updated.path) current = updated
+                        editingTrack = null
+                    } else {
+                        error = "Не удалось записать теги. Формат файла может не поддерживаться."
+                    }
+                },
             )
         }
 
@@ -364,6 +455,7 @@ private fun App() {
                     settingsOpen = false
                     chooseFolder()?.let(::importFolder)
                 },
+                onPlaylists = { playlistsOpen = true },
                 onClear = {
                     tracks.clear()
                     current = null
@@ -468,7 +560,14 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modi
 }
 
 @Composable
-private fun TrackRow(row: LibraryRow, onClick: () -> Unit) {
+private fun TrackRow(
+    row: LibraryRow,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+    onEdit: () -> Unit,
+    onPlaylist: () -> Unit,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val bg by animateColorAsState(if (hovered) Color(0xFF111111) else Color.Transparent)
@@ -502,6 +601,20 @@ private fun TrackRow(row: LibraryRow, onClick: () -> Unit) {
             )
         }
         Text(formatTime(row.durationMs.toDouble()), color = Color(0xFF666666), fontSize = 11.sp)
+        IconButton(onClick = onFavorite, modifier = Modifier.size(34.dp)) {
+            Icon(
+                if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = "Избранное",
+                tint = if (favorite) Paper else Color(0xFF666666),
+                modifier = Modifier.size(17.dp),
+            )
+        }
+        IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Rounded.Edit, contentDescription = "Теги", tint = Color(0xFF777777), modifier = Modifier.size(16.dp))
+        }
+        IconButton(onClick = onPlaylist, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Rounded.PlaylistAdd, contentDescription = "В плейлист", tint = Color(0xFF777777), modifier = Modifier.size(17.dp))
+        }
     }
 }
 
@@ -650,6 +763,10 @@ private fun FullPlayer(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onSeek: (Double) -> Unit,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+    onEdit: () -> Unit,
+    onPlaylist: () -> Unit,
 ) {
     Box(
         Modifier.fillMaxSize().background(
@@ -657,7 +774,7 @@ private fun FullPlayer(
         )
     ) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 22.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -721,8 +838,177 @@ private fun FullPlayer(
             }
             Spacer(Modifier.height(18.dp))
             Text(track.album.ifBlank { "Локальный файл" }, color = Color(0xFF5C5C5C), fontSize = 10.sp, letterSpacing = 1.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onFavorite) {
+                    Icon(
+                        if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        contentDescription = "Избранное",
+                        tint = if (favorite) Paper else Muted,
+                    )
+                }
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Rounded.Edit, contentDescription = "Редактировать теги", tint = Muted)
+                }
+                IconButton(onClick = onPlaylist) {
+                    Icon(Icons.Rounded.PlaylistAdd, contentDescription = "В плейлист", tint = Muted)
+                }
+            }
+            var showLyrics by remember(track.path) { mutableStateOf(false) }
+            TextButton(onClick = { showLyrics = !showLyrics }) {
+                Icon(Icons.Rounded.TextSnippet, null, tint = Muted, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (showLyrics) "Скрыть текст" else "Текст песни", color = Muted, fontSize = 12.sp)
+            }
+            if (showLyrics) {
+                val lines = remember(track.path) { LibraryStore.readLyrics(track) }
+                if (lines.isEmpty()) {
+                    Text("Текст не найден. Положи рядом .lrc файл.", color = Muted, fontSize = 12.sp)
+                } else {
+                    val activeIndex = lines.indexOfLast { it.seconds in 0.0..position }
+                    Column(
+                        Modifier.fillMaxWidth().height(190.dp).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        lines.forEachIndexed { index, line ->
+                            Text(
+                                line.text,
+                                color = if (index == activeIndex) Paper else Color(0xFF777777),
+                                fontSize = if (index == activeIndex) 15.sp else 13.sp,
+                                fontWeight = if (index == activeIndex) FontWeight.Medium else FontWeight.Normal,
+                                modifier = Modifier.padding(vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun EditTagsDialog(
+    track: Track,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit,
+) {
+    var title by remember(track.path) { mutableStateOf(track.title) }
+    var artist by remember(track.path) { mutableStateOf(track.artist) }
+    var album by remember(track.path) { mutableStateOf(track.album) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        titleContentColor = Paper,
+        title = { Text("Теги") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TagField("Название", title) { title = it }
+                TagField("Исполнитель", artist) { artist = it }
+                TagField("Альбом", album) { album = it }
+                Text("Файл: ${File(track.path).name}", color = Muted, fontSize = 10.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(title.trim(), artist.trim(), album.trim()) }) {
+                Text("Сохранить", color = Paper)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена", color = Muted) } },
+    )
+}
+
+@Composable
+private fun TagField(label: String, value: String, onValue: (String) -> Unit) {
+    TextField(
+        value = value,
+        onValueChange = onValue,
+        label = { Text(label) },
+        singleLine = true,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = PanelHigh,
+            unfocusedContainerColor = PanelHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedTextColor = Paper,
+            unfocusedTextColor = Paper,
+            cursorColor = Paper,
+        ),
+    )
+}
+
+@Composable
+private fun AddToPlaylistDialog(
+    track: Track,
+    playlists: List<Playlist>,
+    onDismiss: () -> Unit,
+    onAdd: (Playlist) -> Unit,
+    onCreate: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        titleContentColor = Paper,
+        title = { Text("В плейлист") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(track.title, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                playlists.forEach { playlist ->
+                    TextButton(onClick = { onAdd(playlist) }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.PlaylistPlay, null, tint = Paper, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(playlist.name, color = Paper, modifier = Modifier.weight(1f))
+                        Text("${playlist.paths.size}", color = Muted, fontSize = 11.sp)
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                TagField("Новый плейлист", name) { name = it }
+                TextButton(
+                    onClick = { if (name.isNotBlank()) onCreate(name.trim()) },
+                    enabled = name.isNotBlank(),
+                ) { Text("Создать и добавить", color = Paper) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть", color = Muted) } },
+    )
+}
+
+@Composable
+private fun PlaylistsDialog(
+    playlists: List<Playlist>,
+    tracks: List<Track>,
+    onDismiss: () -> Unit,
+    onPlay: (Playlist) -> Unit,
+    onDelete: (Playlist) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        titleContentColor = Paper,
+        title = { Text("Плейлисты") },
+        text = {
+            if (playlists.isEmpty()) {
+                Text("Плейлистов пока нет. Добавь трек через иконку плейлиста.", color = Muted)
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    playlists.forEach { playlist ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = { onPlay(playlist) }, modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Rounded.QueueMusic, null, tint = Paper, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(playlist.name, color = Paper)
+                                Spacer(Modifier.width(8.dp))
+                                Text("${playlist.paths.count { p -> tracks.any { it.path == p } }}", color = Muted, fontSize = 11.sp)
+                            }
+                            IconButton(onClick = { onDelete(playlist) }) {
+                                Icon(Icons.Rounded.Delete, null, tint = Muted, modifier = Modifier.size(17.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть", color = Paper) } },
+    )
 }
 
 @Composable
@@ -732,6 +1018,7 @@ private fun SettingsDialog(
     onClose: () -> Unit,
     onFiles: () -> Unit,
     onFolder: () -> Unit,
+    onPlaylists: () -> Unit,
     onClear: () -> Unit,
 ) {
     AlertDialog(
@@ -748,6 +1035,7 @@ private fun SettingsDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedAction("Файлы", Icons.Rounded.FolderOpen, onFiles)
                     OutlinedAction("Папка", Icons.Rounded.Add, onFolder)
+                    OutlinedAction("Плейлисты", Icons.Rounded.QueueMusic, onPlaylists)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
