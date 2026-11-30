@@ -164,7 +164,8 @@
     sort: "new",
     volume: 0.9,
     muted: false,
-    theme: "lumen-black",
+    theme: "encore-green",
+    themeMigration: "encore-1",
     cloudApiUrl: "",
   };
   const BUILTIN_THEME = {
@@ -236,6 +237,9 @@
     settings: {
       ...settingsDefaults,
       ...(storedSettings && typeof storedSettings === "object" ? storedSettings : {}),
+      ...(storedSettings && !storedSettings.themeMigration && (!storedSettings.theme || storedSettings.theme === "lumen-black")
+        ? { theme: "encore-green", themeMigration: "encore-1" }
+        : {}),
     },
     playlists: (Array.isArray(storedPlaylists) ? storedPlaylists : [])
       .filter((item) => item && typeof item.id === "string" && typeof item.name === "string")

@@ -3,8 +3,10 @@
   "use strict";
 
   const DEFAULT_SEED = "#4285F4";
-  const DEFAULT_THEME = "pixel-blue";
+  const DEFAULT_THEME = "encore-green";
   const THEMES = [
+    /* Encore — content-first dark UI with Spotify's green accent. */
+    { id: "encore-green", name: "Encore Green", seed: "#1DB954", scheme: "fidelity", family: "lumen", hint: "Spotify Encore · тёмный контент-ориентированный интерфейс" },
     /* Pixel OS — фирменные палитры Google Pixel в Material Design 3. */
     { id: "pixel-blue", name: "Pixel Синий", seed: "#4285F4", scheme: "fidelity", family: "pixel", hint: "фирменный синий Pixel OS" },
     { id: "pixel-mint", name: "Pixel Мятный", seed: "#34A853", scheme: "fidelity", family: "pixel", hint: "мятный Pixel" },

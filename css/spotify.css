@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
    Lumen · Spotify-style shell
    Black-and-amber Lumen palette, Spotify structure: greeting, filter chips,
    shortcut grid, rails, three-tab dock, sidebar library and a bottom player.
@@ -202,7 +202,7 @@
     width: 56px;
     height: 56px;
     border-radius: 6px 0 0 6px;
-    background: linear-gradient(145deg, #3a2a18, #21180f);
+    background: color-mix(in srgb, var(--md-primary) 16%, #181818);
   }
 
   .quick-tile__art > .material-symbols-rounded {
@@ -726,7 +726,7 @@
     width: 64px;
     height: 64px;
     border-radius: 4px 0 0 4px;
-    background: linear-gradient(145deg, #3a2a18, #21180f);
+    background: color-mix(in srgb, var(--md-primary) 16%, #181818);
   }
 
   .quick-tile__art > .material-symbols-rounded {

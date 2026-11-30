@@ -5,11 +5,11 @@
    ========================================================================== */
 
 :root {
-  --sp-bg: #000;
-  --sp-panel: #121212;
+  --sp-bg: #121212;
+  --sp-panel: #181818;
   --sp-card: #181818;
   --sp-card-hover: #282828;
-  --sp-elevated: #1f1f1f;
+  --sp-elevated: #242424;
   --sp-text: #fff;
   --sp-muted: #b3b3b3;
   --sp-faint: #7a7a7a;
