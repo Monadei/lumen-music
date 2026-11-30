@@ -165,6 +165,7 @@
     volume: 0.9,
     muted: false,
     theme: "lumen-black",
+    cloudApiUrl: "",
   };
   const BUILTIN_THEME = {
     id: "lumen-black",
@@ -409,6 +410,69 @@
 
   function persistSettings() {
     writeJson(STORAGE.settings, state.settings);
+  }
+
+  function normalizeCloudApiUrl(value) {
+    let raw = String(value || "").trim();
+    if (!raw) return "";
+    if (!/^https?:\/\//i.test(raw)) raw = `http://${raw}`;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+      return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}`;
+    } catch {
+      return "";
+    }
+  }
+
+  function cloudStatusText() {
+    const url = normalizeCloudApiUrl(state.settings.cloudApiUrl);
+    return url ? `Включено: ${url}` : "Выключено — поиск идёт напрямую.";
+  }
+
+  async function testCloudApi() {
+    const input = $("#cloud-api-url");
+    const status = $("#cloud-status");
+    const url = normalizeCloudApiUrl(input?.value);
+    if (!url) {
+      if (status) status.textContent = "Укажи адрес API.";
+      return;
+    }
+    if (status) status.textContent = "Проверяю подключение…";
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 6000);
+    try {
+      const health = await fetch(`${url}/healthz`, { signal: controller.signal, cache: "no-store" });
+      if (!health.ok) throw new Error(`health ${health.status}`);
+      const response = await fetch(`${url}/v1/search?q=test&limit=1`, {
+        signal: controller.signal,
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error(`search ${response.status}`);
+      const data = await response.json();
+      if (status) status.textContent = `Сервис доступен · ${Number(data.count) || 0} результат(ов) на тестовый запрос.`;
+      showToast("Lumen Cloud отвечает", { icon: "cloud_done" });
+    } catch {
+      if (status) status.textContent = "Не удалось подключиться. Проверь адрес, HTTPS и запущенный BFF.";
+      showToast("Lumen Cloud недоступен", { icon: "cloud_off", error: true });
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function saveCloudApi() {
+    const input = $("#cloud-api-url");
+    const url = normalizeCloudApiUrl(input?.value);
+    if (input) input.value = url;
+    state.settings.cloudApiUrl = url;
+    persistSettings();
+    state.catalogCache.clear();
+    if (state.screen === "catalog") resetCatalogSearch();
+    renderSettings();
+    showToast(url ? "Lumen Cloud включён" : "Lumen Cloud выключен", {
+      icon: url ? "cloud_done" : "cloud_off",
+    });
   }
 
   function persistHiddenDemos() {
@@ -2291,6 +2355,12 @@
   function renderSettings() {
     const animations = $("#animations-toggle");
     if (animations) animations.checked = Boolean(state.settings.animations);
+    const cloudInput = $("#cloud-api-url");
+    if (cloudInput && document.activeElement !== cloudInput) {
+      cloudInput.value = state.settings.cloudApiUrl || "";
+    }
+    const cloudStatus = $("#cloud-status");
+    if (cloudStatus) cloudStatus.textContent = cloudStatusText();
     renderLogoUI();
     const bytes = state.userTracks.reduce((sum, track) => sum + (Number(track.size) || 0), 0);
     const visible = visibleTracks();
@@ -3025,6 +3095,95 @@
     return registerCatalogItems(items.map(catalogExternalItem));
   }
 
+  async function fetchCloudCatalog(query) {
+    const base = normalizeCloudApiUrl(state.settings.cloudApiUrl);
+    if (!base) return null;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 9000);
+    try {
+      const endpoint = new URL(`${base}/v1/search`);
+      endpoint.searchParams.set("q", query);
+      endpoint.searchParams.set("limit", String(Math.min(state.catalogLimit, 50)));
+      const response = await fetch(endpoint, {
+        signal: controller.signal,
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error(`cloud-${response.status}`);
+      const data = await response.json();
+      const items = [];
+      (Array.isArray(data?.results) ? data.results : []).forEach((result) => {
+        if (!result || typeof result !== "object") return;
+        if (result.source === "soundcloud" && result.playable && result.id) {
+          const scId = String(result.id).replace(/^soundcloud:/, "");
+          const baseTrack = externalTrackFromMeta({
+            source: "soundcloud",
+            key: scId,
+            scId,
+            title: result.title,
+            artist: result.artist,
+            album: result.album,
+            cover: result.artwork_url,
+            duration: result.duration_ms,
+            url: result.url,
+          });
+          items.push({
+            ...baseTrack,
+            trackId: baseTrack.id,
+            provider: "soundcloud",
+            external: true,
+            scId,
+            full: true,
+            cover: String(result.artwork_url || baseTrack.cover || ""),
+            duration: Math.round((Number(result.duration_ms) || 0) / 1000),
+          });
+          return;
+        }
+        if (result.source === "apple" && result.preview_url && result.id) {
+          const trackId = String(result.id).replace(/^apple:/, "");
+          items.push({
+            id: `it-${trackId}`,
+            trackId,
+            provider: "apple",
+            title: String(result.title || "Без названия"),
+            artist: String(result.artist || "Неизвестный исполнитель"),
+            album: String(result.album || ""),
+            cover: String(result.artwork_url || fallbackCover(result.title, result.artist)),
+            audio: String(result.preview_url),
+            duration: 30,
+            format: "AAC",
+            source: "catalog-preview",
+            preview: true,
+            addedAt: Date.now(),
+          });
+        }
+      });
+      const groups = new Map();
+      items.forEach((item) => {
+        const key = item.provider || item.source;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+      const mixed = [];
+      let cursor = 0;
+      while (mixed.length < state.catalogLimit) {
+        let added = false;
+        groups.forEach((group) => {
+          if (mixed.length >= state.catalogLimit) return;
+          if (group[cursor]) {
+            mixed.push(group[cursor]);
+            added = true;
+          }
+        });
+        if (!added) break;
+        cursor += 1;
+      }
+      return { items: mixed, sources: data?.sources || {} };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
   async function fetchSoundCloudCatalog(query) {
     const items = await searchSoundCloudOnline(query, state.catalogLimit);
     return registerCatalogItems(items.map(catalogExternalItem));
@@ -3094,6 +3253,33 @@
     }
     updateCatalogLiveNote();
     renderCatalog();
+
+    if (!more && state.settings.cloudApiUrl) {
+      try {
+        const cloud = await fetchCloudCatalog(query);
+        if (cloud?.items.length) {
+          if (token !== state.catalogToken) return;
+          state.catalogItems = registerCatalogItems(cloud.items);
+          state.catalogGroups = { cloud: state.catalogItems };
+          state.catalogLoaded = new Set(["cloud"]);
+          state.catalogPending = new Set();
+          state.catalogLoadingMore = false;
+          state.catalogHasMore = state.catalogItems.length >= state.catalogLimit;
+          state.catalogStatus = "ready";
+          if (state.catalogCache.size > 36) {
+            const oldest = state.catalogCache.keys().next().value;
+            state.catalogCache.delete(oldest);
+          }
+          state.catalogCache.set(cacheKey, state.catalogItems);
+          renderCatalog();
+          return;
+        }
+      } catch (error) {
+        // Lumen Cloud is optional: fall back to the direct provider search.
+        console.warn("Lumen Cloud search failed", error);
+      }
+    }
+
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 30000);
     let failures = 0;
@@ -8048,6 +8234,14 @@
       persistSettings();
       document.documentElement.classList.toggle("no-animations", !state.settings.animations);
       renderSettings();
+    });
+    $("#cloud-save")?.addEventListener("click", saveCloudApi);
+    $("#cloud-test")?.addEventListener("click", testCloudApi);
+    $("#cloud-api-url")?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveCloudApi();
+      }
     });
     $("#logo-presets")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-logo-preset]");

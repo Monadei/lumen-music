@@ -2,8 +2,8 @@
 
 Produces:
   build/pc-native/            portable application folder
-  dist/Lumen-1.6.1-portable.zip
-  dist/Lumen-1.6.1-Setup.exe    Inno Setup installer (per-user, no UAC)
+  dist/Lumen-1.6.2-portable.zip
+  dist/Lumen-1.6.2-Setup.exe    Inno Setup installer (per-user, no UAC)
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ VENDOR_FILES = [
     "WebView2Loader.dll",
 ]
 
-README = """Lumen 1.6.1 — музыкальный плеер для Windows
+README = """Lumen 1.6.2 — музыкальный плеер для Windows
 ==========================================
 
 Lumen — локальная фонотека в стиле Material Design 3: треки, плейлисты,
@@ -41,14 +41,14 @@ Lumen — локальная фонотека в стиле Material Design 3: �
 
 Установка
 ---------
-Запустите Lumen-1.6.1-Setup.exe и следуйте мастеру. Права администратора не
+Запустите Lumen-1.6.2-Setup.exe и следуйте мастеру. Права администратора не
 нужны: приложение ставится в профиль пользователя. Установщик создаёт
 ярлыки в меню «Пуск» и на рабочем столе, а также добавляет Lumen в список
 установленных приложений для удаления.
 
 Портативная версия
 ------------------
-Распакуйте архив Lumen-1.6.1-portable.zip целиком в любую папку и запустите
+Распакуйте архив Lumen-1.6.2-portable.zip целиком в любую папку и запустите
 Lumen.exe. Не запускайте exe из архива — папка www должна лежать рядом.
 
 Что нужно
@@ -149,7 +149,7 @@ def make_wizard() -> None:
 
 
 def make_portable() -> Path:
-    target = DIST / "Lumen-1.6.1-portable.zip"
+    target = DIST / "Lumen-1.6.2-portable.zip"
     DIST.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(BUILD.rglob("*")):
@@ -173,7 +173,7 @@ def find_iscc() -> Path:
 def make_installer() -> Path:
     iscc = find_iscc()
     run([str(iscc), "/Qp", str(INSTALLER / "Lumen.iss")])
-    target = DIST / "Lumen-1.6.1-Setup.exe"
+    target = DIST / "Lumen-1.6.2-Setup.exe"
     if not target.exists():
         raise FileNotFoundError(target)
     return target

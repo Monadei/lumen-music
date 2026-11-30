@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -12,16 +12,16 @@
   <link rel="preload" href="assets/fonts/roboto-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/material-symbols-rounded.woff2?v=20261129.8" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=20261129.15">
-  <link rel="stylesheet" href="css/app.css?v=20261129.15">
-  <link rel="stylesheet" href="css/player.css?v=20261129.15">
-  <link rel="stylesheet" href="css/desktop.css?v=20261129.15">
-  <link rel="stylesheet" href="css/appearance.css?v=20261129.15">
-  <link rel="stylesheet" href="css/features.css?v=20261129.15">
-  <link rel="stylesheet" href="css/m3.css?v=20261129.15">
-  <link rel="stylesheet" href="css/spotify.css?v=20261129.15">
-  <link rel="stylesheet" href="css/lumen16.css?v=20261129.15">
-  <link rel="stylesheet" href="css/spotify2.css?v=20261129.15">
+  <link rel="stylesheet" href="css/base.css?v=20261130.1">
+  <link rel="stylesheet" href="css/app.css?v=20261130.1">
+  <link rel="stylesheet" href="css/player.css?v=20261130.1">
+  <link rel="stylesheet" href="css/desktop.css?v=20261130.1">
+  <link rel="stylesheet" href="css/appearance.css?v=20261130.1">
+  <link rel="stylesheet" href="css/features.css?v=20261130.1">
+  <link rel="stylesheet" href="css/m3.css?v=20261130.1">
+  <link rel="stylesheet" href="css/spotify.css?v=20261130.1">
+  <link rel="stylesheet" href="css/lumen16.css?v=20261130.1">
+  <link rel="stylesheet" href="css/spotify2.css?v=20261130.1">
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -572,6 +572,23 @@
                       <button class="text-btn" id="logo-reset" type="button"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Сбросить</button>
                     </div>
                     <input class="visually-hidden" id="logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+                  </section>
+
+                  <section class="settings-card" id="settings-cloud-card">
+                    <div class="settings-card__head">
+                      <span class="settings-card__icon"><span class="material-symbols-rounded" aria-hidden="true">cloud</span></span>
+                      <div><h2>Lumen Cloud</h2><p>Поиск через собственный BFF</p></div>
+                    </div>
+
+                    <label class="field"><span>Адрес API <small>необязательно</small></span>
+                      <input id="cloud-api-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.example.com">
+                    </label>
+                    <div class="form-actions">
+                      <button class="btn btn--tonal" id="cloud-save" type="button"><span class="material-symbols-rounded" aria-hidden="true">check</span>Сохранить</button>
+                      <button class="btn btn--tonal" id="cloud-test" type="button"><span class="material-symbols-rounded" aria-hidden="true">network_check</span>Проверить</button>
+                    </div>
+                    <p class="link-hint" id="cloud-status">Выключено — поиск идёт напрямую.</p>
+                    <p class="link-hint">На телефоне укажи адрес компьютера в той же Wi-Fi, например http://192.168.1.10:8081. На ПК нужен HTTPS-адрес.</p>
                   </section>
 
                   <section class="settings-card">
@@ -1341,9 +1358,9 @@
   </div>
 
   <noscript><p class="noscript">Для работы прототипа нужен JavaScript.</p></noscript>
-  <script src="js/material-color.js?v=20261129.15"></script>
-  <script src="js/core.js?v=20261129.15"></script>
+  <script src="js/material-color.js?v=20261130.1"></script>
+  <script src="js/core.js?v=20261130.1"></script>
   <script src="js/vendor/hls.min.js?v=1.5.17"></script>
-  <script src="js/app.js?v=20261129.15"></script>
+  <script src="js/app.js?v=20261130.1"></script>
 </body>
 </html>

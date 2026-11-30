@@ -545,6 +545,7 @@ apps/web/
 
 - **Готово:** `services/connectors` (Go) — SoundCloud, Internet Archive, Apple previews; `/healthz`, `/readyz`, `/metrics`, `/v1/search`; OpenAPI, Dockerfile, unit-тесты. Проверено живым запросом: `nujabes`, по 3 результата от каждого провайдера.
 - **Готово:** `services/bff` (Node.js/TypeScript) — `/v1/search`, `/healthz`, `/readyz`, `/metrics`, CORS, request id, таймауты и отображение ошибок upstream в 502/504. Проверено live: BFF → connectors, `nujabes` → 6 результатов, по 2 от каждого провайдера.
-- **Следующий шаг:** Java `catalog-service` + PostgreSQL/OpenSearch, затем подключение BFF к клиенту через фичефлаг.
+- **Готово:** клиентская интеграция — настройки **Lumen Cloud**, проверка `/healthz` + тестовый поиск, облачный поиск с fallback на прямой путь. На Android адрес BFF задаётся вручную (LAN/Wi-Fi), на ПК нужен HTTPS из-за mixed content WebView2.
+- **Следующий шаг:** Java `catalog-service` + PostgreSQL/OpenSearch.
 - **Отложено:** рекомендации, Kafka/Flink/ClickHouse и Airflow — не включаем, пока нет реальной необходимости и согласия на сбор плейбек-событий.
 - **Репозиторий:** monorepo в `Monadei/lumen-music`, каталог `services/`.
