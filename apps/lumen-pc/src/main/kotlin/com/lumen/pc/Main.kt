@@ -796,34 +796,38 @@ private fun TopBar(
 @Composable
 private fun TitleBar(window: java.awt.Window) {
     val frame = window as JFrame
-    val maximized = frame.extendedState and JFrame.MAXIMIZED_BOTH != 0
+    var maximized by remember { mutableStateOf(frame.extendedState and JFrame.MAXIMIZED_BOTH != 0) }
+    var dragStart by remember { mutableStateOf<java.awt.Point?>(null) }
+
     Row(
-        Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF050505))
-            .pointerInput(Unit) {
-                detectDragGestures { change, drag ->
-                    change.consume()
-                    frame.setLocation(frame.x + drag.x.toInt(), frame.y + drag.y.toInt())
-                }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onDoubleTap = {
-                        frame.extendedState = if (maximized) JFrame.NORMAL else JFrame.MAXIMIZED_BOTH
-                    }
-                )
-            },
+        Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF050505)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.width(12.dp))
         LumenMark(15.dp)
         Spacer(Modifier.width(8.dp))
         Text("Lumen 1.7.0", color = Color(0xFFB8B8B8), fontSize = 11.sp, letterSpacing = 0.4.sp)
-        Spacer(Modifier.weight(1f))
+        Spacer(
+            Modifier.weight(1f).fillMaxHeight().pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { dragStart = frame.location },
+                    onDragEnd = { dragStart = null },
+                    onDragCancel = { dragStart = null },
+                    onDrag = { change, drag ->
+                        change.consume()
+                        val start = dragStart ?: return@detectDragGestures
+                        frame.setLocation(start.x + drag.x.toInt(), start.y + drag.y.toInt())
+                    },
+                )
+            }
+        )
         WindowButton("—") {
             frame.extendedState = frame.extendedState or JFrame.ICONIFIED
         }
         WindowButton(if (maximized) "❐" else "□") {
-            frame.extendedState = if (maximized) JFrame.NORMAL else JFrame.MAXIMIZED_BOTH
+            val isMax = frame.extendedState and JFrame.MAXIMIZED_BOTH != 0
+            frame.extendedState = if (isMax) JFrame.NORMAL else JFrame.MAXIMIZED_BOTH
+            maximized = !isMax
         }
         WindowButton("✕", close = true) {
             frame.dispatchEvent(WindowEvent(frame, WindowEvent.WINDOW_CLOSING))
@@ -833,19 +837,13 @@ private fun TitleBar(window: java.awt.Window) {
 
 @Composable
 private fun WindowButton(label: String, close: Boolean = false, onClick: () -> Unit) {
-    var hovered by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
     Box(
         Modifier.size(width = 45.dp, height = 34.dp)
             .background(if (hovered) (if (close) Color(0xFFB3261E) else Color(0xFF1C1C1C)) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        hovered = event.changes.any { it.position.x in 0f..size.width.toFloat() && it.position.y in 0f..size.height.toFloat() }
-                    }
-                }
-            },
+            .hoverable(interaction)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = Color(0xFFB8B8B8), fontSize = 13.sp)
