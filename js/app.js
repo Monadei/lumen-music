@@ -5229,7 +5229,7 @@
     return promise;
   }
 
-  async function probeHlsAvailability(playlistUrl, timeout = 15000) {
+  async function probeHlsAvailability(playlistUrl, timeout = 3000) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeout);
     try {
