@@ -76,21 +76,23 @@ object LibraryStore {
         runCatching { favoritesFile.writeText(paths.joinToString("\n"), Charsets.UTF_8) }
     }
 
-    fun loadGlass(): Boolean = runCatching {
-        if (!settingsFile.isFile) true
-        else java.util.Properties().apply { settingsFile.inputStream().use { load(it) } }
-            .getProperty("liquidGlass", "true").toBoolean()
-    }.getOrDefault(true)
+    private fun properties(): java.util.Properties = java.util.Properties().apply {
+        settingsFile.takeIf { it.isFile }?.inputStream()?.use { load(it) }
+    }
 
-    fun saveGlass(enabled: Boolean) {
+    fun loadBool(key: String, default: Boolean): Boolean =
+        properties().getProperty(key, default.toString()).toBoolean()
+
+    fun saveBool(key: String, value: Boolean) {
         runCatching {
-            java.util.Properties().apply {
-                settingsFile.takeIf { it.isFile }?.inputStream()?.use { load(it) }
-                setProperty("liquidGlass", enabled.toString())
-                settingsFile.outputStream().use { store(it, "Lumen settings") }
-            }
+            val props = properties()
+            props.setProperty(key, value.toString())
+            settingsFile.outputStream().use { props.store(it, "Lumen settings") }
         }
     }
+
+    fun loadGlass(): Boolean = loadBool("liquidGlass", true)
+    fun saveGlass(enabled: Boolean) = saveBool("liquidGlass", enabled)
 
     fun loadPlaylists(): MutableList<Playlist> {
         if (!playlistsFile.isFile) return mutableListOf()

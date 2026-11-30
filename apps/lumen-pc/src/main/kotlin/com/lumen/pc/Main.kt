@@ -2,6 +2,7 @@
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,6 +87,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -183,6 +185,11 @@ private fun App() {
     var playlistTarget by remember { mutableStateOf<Track?>(null) }
     var playlistsOpen by remember { mutableStateOf(false) }
     var liquidGlass by remember { mutableStateOf(LibraryStore.loadGlass()) }
+    var reduceBlur by remember { mutableStateOf(LibraryStore.loadBool("reduceBlur", false)) }
+    var meshGradient by remember { mutableStateOf(LibraryStore.loadBool("meshGradient", true)) }
+    var syncedLyrics by remember { mutableStateOf(LibraryStore.loadBool("syncedLyrics", true)) }
+    var lyricsBlur by remember { mutableStateOf(LibraryStore.loadBool("lyricsBlur", true)) }
+    var sleepMinutes by remember { mutableStateOf(0) }
 
     DisposableEffect(Unit) {
         NativeAudio.init()
@@ -274,6 +281,17 @@ private fun App() {
         }
     }
 
+    LaunchedEffect(sleepMinutes) {
+        if (sleepMinutes > 0) {
+            delay(sleepMinutes * 60_000L)
+            if (playing) {
+                NativeAudio.pause()
+                playing = false
+            }
+            sleepMinutes = 0
+        }
+    }
+
     val visibleTracks = tracks.filter {
         query.isBlank() ||
             it.title.contains(query, true) ||
@@ -283,8 +301,10 @@ private fun App() {
     val rows = buildRows(mode, visibleTracks, favorites.toSet())
 
     Box(Modifier.fillMaxSize().background(Ink)) {
-        if (liquidGlass) {
+        if (liquidGlass && meshGradient) {
             AmbientBackdrop(current)
+        }
+        if (liquidGlass) {
             val bytes = current?.artBytes
             if (bytes != null) {
                 val backdrop = remember(current!!.path) {
@@ -295,7 +315,7 @@ private fun App() {
                         backdrop,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().blur(70.dp).alpha(0.35f),
+                        modifier = Modifier.fillMaxSize().blur(if (reduceBlur) 18.dp else 70.dp).alpha(if (reduceBlur) 0.18f else 0.35f),
                     )
                 }
             }
@@ -328,7 +348,6 @@ private fun App() {
                     query = query,
                     onQuery = { query = it },
                     onImport = { chooseFiles()?.let(::importFiles) },
-                    onSettings = { settingsOpen = true },
                 )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (rows.isEmpty()) {
@@ -415,6 +434,8 @@ private fun App() {
             },
             onEdit = { editingTrack = current },
             onPlaylist = { playlistTarget = current },
+            syncedLyrics = syncedLyrics,
+            lyricsBlur = lyricsBlur,
         )
     }
 
@@ -494,6 +515,28 @@ private fun App() {
                 liquidGlass = it
                 LibraryStore.saveGlass(it)
             },
+            reduceBlur = reduceBlur,
+            onReduceBlur = {
+                reduceBlur = it
+                LibraryStore.saveBool("reduceBlur", it)
+            },
+            meshGradient = meshGradient,
+            onMeshGradient = {
+                meshGradient = it
+                LibraryStore.saveBool("meshGradient", it)
+            },
+            syncedLyrics = syncedLyrics,
+            onSyncedLyrics = {
+                syncedLyrics = it
+                LibraryStore.saveBool("syncedLyrics", it)
+            },
+            lyricsBlur = lyricsBlur,
+            onLyricsBlur = {
+                lyricsBlur = it
+                LibraryStore.saveBool("lyricsBlur", it)
+            },
+            sleepMinutes = sleepMinutes,
+            onSleep = { sleepMinutes = it },
             onClear = {
                 tracks.clear()
                 current = null
@@ -629,7 +672,6 @@ private fun ContentHeader(
     query: String,
     onQuery: (String) -> Unit,
     onImport: () -> Unit,
-    onSettings: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 28.dp),
@@ -640,10 +682,9 @@ private fun ContentHeader(
             Text("$trackCount треков", color = Muted, fontSize = 12.sp)
         }
         Spacer(Modifier.weight(1f))
-        SearchField(query = query, onQuery = onQuery, modifier = Modifier.width(300.dp))
-        Spacer(Modifier.width(10.dp))
+        SearchField(query = query, onQuery = onQuery, modifier = Modifier.width(280.dp))
+        Spacer(Modifier.width(8.dp))
         IconButton(onClick = onImport) { Icon(Icons.Rounded.Add, null, tint = Paper) }
-        IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, null, tint = Muted) }
     }
 }
 
@@ -758,23 +799,40 @@ private fun LumenMark(size: Dp) {
 
 @Composable
 private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
-    TextField(
+    val shape = RoundedCornerShape(14.dp)
+    BasicTextField(
         value = query,
         onValueChange = onQuery,
-        modifier = modifier.fillMaxWidth().height(52.dp),
         singleLine = true,
-        placeholder = { Text("Найти в своей музыке", color = Color(0xFF6B6B6B)) },
-        leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
-        shape = RoundedCornerShape(16.dp),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Panel,
-            unfocusedContainerColor = Panel,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedTextColor = Paper,
-            unfocusedTextColor = Paper,
-            cursorColor = Paper,
-        ),
+        textStyle = androidx.compose.ui.text.TextStyle(color = Paper, fontSize = 13.sp),
+        cursorBrush = SolidColor(Paper),
+        modifier = modifier.height(42.dp).clip(shape).background(Color(0xFF0D0D0D))
+            .border(1.dp, Color(0xFF2A2A2A), shape),
+        decorationBox = { innerTextField ->
+            Row(
+                Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = Color(0xFF8A8A8A),
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f)) {
+                    if (query.isEmpty()) {
+                        Text("Поиск в библиотеке", color = Color(0xFF6F6F6F), fontSize = 13.sp)
+                    }
+                    innerTextField()
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQuery("") }, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Rounded.Close, null, tint = Muted, modifier = Modifier.size(14.dp))
+                    }
+                }
+            }
+        },
     )
 }
 
@@ -986,6 +1044,8 @@ private fun FullPlayer(
     onFavorite: () -> Unit,
     onEdit: () -> Unit,
     onPlaylist: () -> Unit,
+    syncedLyrics: Boolean,
+    lyricsBlur: Boolean,
 ) {
     Box(
         Modifier.fillMaxSize().background(
@@ -1069,14 +1129,14 @@ private fun FullPlayer(
                     if (lines.isEmpty()) {
                         Text("Текст не найден. Положи рядом .lrc файл.", color = Muted, fontSize = 12.sp)
                     } else {
-                        val activeIndex = lines.indexOfLast { it.seconds in 0.0..position }
+                        val activeIndex = if (syncedLyrics) lines.indexOfLast { it.seconds in 0.0..position } else -1
                         Column(
                             Modifier.fillMaxWidth().height(190.dp).verticalScroll(rememberScrollState()),
                         ) {
                             lines.forEachIndexed { index, line ->
                                 Text(
                                     line.text,
-                                    color = if (index == activeIndex) Paper else Color(0xFF777777),
+                                    color = if (index == activeIndex || !lyricsBlur) Paper else Color(0xFF777777),
                                     fontSize = if (index == activeIndex) 15.sp else 13.sp,
                                     fontWeight = if (index == activeIndex) FontWeight.Medium else FontWeight.Normal,
                                     modifier = Modifier.padding(vertical = 3.dp),
@@ -1226,6 +1286,16 @@ private fun SettingsDialog(
     onPlaylists: () -> Unit,
     glass: Boolean,
     onGlass: (Boolean) -> Unit,
+    reduceBlur: Boolean,
+    onReduceBlur: (Boolean) -> Unit,
+    meshGradient: Boolean,
+    onMeshGradient: (Boolean) -> Unit,
+    syncedLyrics: Boolean,
+    onSyncedLyrics: (Boolean) -> Unit,
+    lyricsBlur: Boolean,
+    onLyricsBlur: (Boolean) -> Unit,
+    sleepMinutes: Int,
+    onSleep: (Int) -> Unit,
     onClear: () -> Unit,
 ) {
     AlertDialog(
@@ -1247,6 +1317,26 @@ private fun SettingsDialog(
                     }
                     Switch(checked = glass, onCheckedChange = onGlass)
                 }
+                SettingsToggle("Mesh gradient", "Цветной живой фон", meshGradient, onMeshGradient)
+                SettingsToggle("Reduce blur", "Меньше размытия и нагрузки", reduceBlur, onReduceBlur)
+                HorizontalDivider(color = Color(0xFF252525))
+                Spacer(Modifier.height(10.dp))
+                Text("ТЕКСТЫ", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                SettingsToggle("Synced lyrics", "Подсвечивать текущую строку", syncedLyrics, onSyncedLyrics)
+                SettingsToggle("Blur inactive lyrics", "Приглушать неактивные строки", lyricsBlur, onLyricsBlur)
+                HorizontalDivider(color = Color(0xFF252525))
+                Spacer(Modifier.height(10.dp))
+                Text("СОН-ТАЙМЕР", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(15, 30, 60, 0).forEach { minutes ->
+                        TextButton(
+                            onClick = { onSleep(minutes) },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = if (sleepMinutes == minutes) Paper else Muted
+                            ),
+                        ) { Text(if (minutes == 0) "Выкл" else "${minutes}м") }
+                    }
+                }
                 HorizontalDivider(color = Color(0xFF252525))
                 Spacer(Modifier.height(10.dp))
                 Text("БИБЛИОТЕКА", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
@@ -1266,6 +1356,25 @@ private fun SettingsDialog(
         },
         confirmButton = { TextButton(onClick = onClose) { Text("Закрыть", color = Paper) } },
     )
+}
+
+@Composable
+private fun SettingsToggle(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Paper, fontSize = 13.sp)
+            Text(subtitle, color = Muted, fontSize = 10.sp)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
 }
 
 @Composable
