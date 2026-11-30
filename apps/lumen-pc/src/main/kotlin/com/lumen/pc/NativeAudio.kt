@@ -29,9 +29,9 @@ object NativeAudio {
     fun init() {
         if (lib != null) return
         try {
-            val dll = resolveDll()
+            val dll = resolveLibrary()
             if (dll == null) {
-                initError = "LumenAudio.dll не найден рядом с приложением"
+                initError = "Аудиобиблиотека LumenAudio не найдена"
                 return
             }
             lib = Native.load(dll.absolutePath, LumenAudioLibrary::class.java)
@@ -46,12 +46,17 @@ object NativeAudio {
         }
     }
 
-    private fun resolveDll(): File? {
-        val local = File("LumenAudio.dll").absoluteFile
+    private fun resolveLibrary(): File? {
+        val fileName = if (System.getProperty("os.name").orEmpty().contains("Windows", ignoreCase = true)) {
+            "LumenAudio.dll"
+        } else {
+            "libLumenAudio.so"
+        }
+        val local = File(fileName).absoluteFile
         if (local.isFile) return local
-        val resource = NativeAudio::class.java.getResourceAsStream("/LumenAudio.dll") ?: return null
+        val resource = NativeAudio::class.java.getResourceAsStream("/$fileName") ?: return null
         val dir = File(System.getProperty("java.io.tmpdir"), "lumen-audio").apply { mkdirs() }
-        val out = File(dir, "LumenAudio.dll")
+        val out = File(dir, fileName)
         if (!out.isFile || out.length() == 0L) {
             resource.use { input -> out.outputStream().use { output -> input.copyTo(output) } }
         }

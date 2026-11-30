@@ -6,6 +6,8 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <codecvt>
+#include <locale>
 
 namespace {
 
@@ -20,11 +22,20 @@ std::wstring g_lastError;
 
 std::string utf8(const wchar_t* value) {
     if (value == nullptr) return {};
+#ifdef _WIN32
     int size = WideCharToMultiByte(CP_UTF8, 0, value, -1, nullptr, 0, nullptr, nullptr);
     if (size <= 1) return {};
     std::string result(static_cast<size_t>(size - 1), '\0');
     WideCharToMultiByte(CP_UTF8, 0, value, -1, &result[0], size, nullptr, nullptr);
     return result;
+#else
+    try {
+        std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+        return converter.to_bytes(value);
+    } catch (...) {
+        return {};
+    }
+#endif
 }
 
 void setError(const wchar_t* text) {

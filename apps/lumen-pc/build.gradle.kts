@@ -28,7 +28,7 @@ compose.desktop {
         mainClass = "com.lumen.pc.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Exe, TargetFormat.Msi)
+            targetFormats(TargetFormat.Exe, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Lumen"
             packageVersion = "1.7.0"
             description = "Lumen — local music player for Windows"

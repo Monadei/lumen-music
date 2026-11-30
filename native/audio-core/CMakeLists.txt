@@ -12,5 +12,9 @@ target_include_directories(LumenAudio PRIVATE
     third_party
 )
 target_compile_definitions(LumenAudio PRIVATE MINIAUDIO_IMPLEMENTATION)
-target_link_libraries(LumenAudio PRIVATE ole32 winmm uuid shlwapi)
+if(WIN32)
+    target_link_libraries(LumenAudio PRIVATE ole32 winmm uuid shlwapi)
+else()
+    target_link_libraries(LumenAudio PRIVATE dl pthread m)
+endif()
 set_target_properties(LumenAudio PROPERTIES OUTPUT_NAME "LumenAudio")
