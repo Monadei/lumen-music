@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "updated_at": "2026-09-20T14:00:00Z",
+  "extensions": [
+    {
+      "id": "lrclib",
+      "name": "LRCLIB",
+      "version": "1.0.0",
+      "description": "Open-source synced lyrics database",
+      "author": "SpotiFLAC / MusicBeat",
+      "wordSynced": false,
+      "defaultPriority": 1,
+      "manifest_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/lrclib/manifest.json",
+      "script_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/lrclib/index.js"
+    },
+    {
+      "id": "apple_music",
+      "name": "Apple Music",
+      "version": "1.2.1",
+      "description": "Word-by-word synced lyrics (via proxy)",
+      "author": "SpotiFLAC / MusicBeat",
+      "wordSynced": true,
+      "defaultPriority": 2,
+      "manifest_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/apple_music/manifest.json",
+      "script_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/apple_music/index.js"
+    },
+    {
+      "id": "lyricsplus",
+      "name": "LyricsPlus",
+      "version": "1.0.1",
+      "description": "Word-by-word karaoke lyrics (Apple/Musixmatch/Spotify/QQ, via proxy)",
+      "author": "SpotiFLAC / MusicBeat",
+      "wordSynced": true,
+      "defaultPriority": 3,
+      "manifest_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/lyricsplus/manifest.json",
+      "script_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/lyricsplus/index.js"
+    },
+    {
+      "id": "kugou",
+      "name": "KuGou",
+      "version": "1.0.0",
+      "description": "Direct Kugou synced lyrics",
+      "author": "SpotiFLAC / MusicBeat",
+      "wordSynced": false,
+      "defaultPriority": 4,
+      "manifest_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/kugou/manifest.json",
+      "script_url": "https://raw.githubusercontent.com/SamuelAdmand/MusicBeat-Lyrics-Extensions/main/extensions/kugou/index.js"
+    }
+  ]
+}

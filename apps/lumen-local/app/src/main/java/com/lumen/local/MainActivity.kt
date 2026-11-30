@@ -1,6 +1,7 @@
 ﻿package com.lumen.local
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -16,12 +17,9 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -37,12 +35,10 @@ class MainActivity : Activity() {
     private lateinit var empty: View
     private lateinit var emptyTitle: TextView
     private lateinit var emptySubtitle: TextView
-    private lateinit var count: TextView
-    private lateinit var listLabel: TextView
-    private lateinit var recentSection: View
-    private lateinit var recentRow: LinearLayout
+    private lateinit var title: TextView
     private lateinit var mini: View
     private lateinit var overlay: View
+    private lateinit var navBar: View
     private lateinit var miniArt: ImageView
     private lateinit var miniTitle: TextView
     private lateinit var miniArtist: TextView
@@ -56,7 +52,6 @@ class MainActivity : Activity() {
     private lateinit var playerPosition: TextView
     private lateinit var playerDuration: TextView
     private lateinit var searchBar: EditText
-    private lateinit var navBar: View
 
     private var player: MediaPlayer? = null
     private var currentIndex = -1
@@ -88,18 +83,13 @@ class MainActivity : Activity() {
         applySystemBars()
 
         list = findViewById(R.id.trackList)
-        val header = layoutInflater.inflate(R.layout.library_header, list, false)
-        list.addHeaderView(header, null, false)
-
         empty = findViewById(R.id.emptyState)
         emptyTitle = findViewById(R.id.emptyTitle)
         emptySubtitle = findViewById(R.id.emptySubtitle)
-        count = header.findViewById(R.id.libraryCount)
-        listLabel = header.findViewById(R.id.listLabel)
-        recentSection = header.findViewById(R.id.recentSection)
-        recentRow = header.findViewById(R.id.recentRow)
+        title = findViewById(R.id.screenTitle)
         mini = findViewById(R.id.miniPlayer)
         overlay = findViewById(R.id.playerOverlay)
+        navBar = findViewById(R.id.navBar)
         miniArt = findViewById(R.id.miniArt)
         miniTitle = findViewById(R.id.miniTitle)
         miniArtist = findViewById(R.id.miniArtist)
@@ -113,7 +103,6 @@ class MainActivity : Activity() {
         playerPosition = findViewById(R.id.playerPosition)
         playerDuration = findViewById(R.id.playerDuration)
         searchBar = findViewById(R.id.searchBar)
-        navBar = findViewById(R.id.navBar)
 
         tracks.addAll(LibraryStore.load(this))
         adapter = TrackAdapter(this, rows) { track -> playTrack(track, true) }
@@ -122,6 +111,9 @@ class MainActivity : Activity() {
 
         findViewById<View>(R.id.importButton).setOnClickListener { importTracks() }
         findViewById<View>(R.id.emptyImport).setOnClickListener { importTracks() }
+        findViewById<View>(R.id.menuButton).setOnClickListener { showMenu() }
+        findViewById<View>(R.id.settingsButton).setOnClickListener { showMenu() }
+        findViewById<View>(R.id.searchFab).setOnClickListener { toggleSearch() }
         mini.setOnClickListener { openPlayer() }
         miniPlay.setOnClickListener { togglePlayback() }
         findViewById<View>(R.id.playerClose).setOnClickListener { closePlayer() }
@@ -135,11 +127,11 @@ class MainActivity : Activity() {
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
+        findViewById<View>(R.id.navSongs).setOnClickListener { selectMode("songs") }
+        findViewById<View>(R.id.navAlbums).setOnClickListener { selectMode("albums") }
+        findViewById<View>(R.id.navArtists).setOnClickListener { selectMode("artists") }
+        findViewById<View>(R.id.navLibrary).setOnClickListener { selectMode("library") }
 
-        findViewById<View>(R.id.searchToggle).setOnClickListener { toggleSearch() }
-        findViewById<View>(R.id.navLibrary).setOnClickListener { overlay.visibility = View.GONE; mini.visibility = if (player != null) View.VISIBLE else View.GONE; navBar.visibility = View.VISIBLE }
-        findViewById<View>(R.id.navNow).setOnClickListener { if (player != null) openPlayer() else Toast.makeText(this, "Сначала добавь и включи трек", Toast.LENGTH_SHORT).show() }
-        findViewById<View>(R.id.navImport).setOnClickListener { importTracks() }
         searchBar.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -148,11 +140,6 @@ class MainActivity : Activity() {
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        header.findViewById<View>(R.id.chipSongs).isSelected = true
-        header.findViewById<View>(R.id.chipSongs).setOnClickListener { selectMode("songs") }
-        header.findViewById<View>(R.id.chipAlbums).setOnClickListener { selectMode("albums") }
-        header.findViewById<View>(R.id.chipArtists).setOnClickListener { selectMode("artists") }
-
         handler.post(ticker)
     }
 
@@ -169,6 +156,19 @@ class MainActivity : Activity() {
                 window.decorView.systemUiVisibility = 0
             }
         }
+    }
+
+    private fun showMenu() {
+        AlertDialog.Builder(this)
+            .setItems(arrayOf("Добавить треки", "О приложении")) { dialog, which ->
+                dialog.dismiss()
+                if (which == 0) importTracks() else AlertDialog.Builder(this)
+                    .setTitle("Lumen Local")
+                    .setMessage("Локальный плеер. Никакого интернета, только твои файлы.\n\nВерсия 0.1.0")
+                    .setPositiveButton("Закрыть", null)
+                    .show()
+            }
+            .show()
     }
 
     private fun importTracks() {
@@ -210,14 +210,21 @@ class MainActivity : Activity() {
 
     private fun selectMode(next: String) {
         mode = next
-        listOf(R.id.chipSongs, R.id.chipAlbums, R.id.chipArtists).forEach { id ->
-            findViewById<View>(id).isSelected = when (id) {
-                R.id.chipSongs -> mode == "songs"
-                R.id.chipAlbums -> mode == "albums"
-                else -> mode == "artists"
-            }
-        }
+        updateNav()
         rebuild()
+    }
+
+    private fun updateNav() {
+        listOf(
+            R.id.navSongs to "songs",
+            R.id.navAlbums to "albums",
+            R.id.navArtists to "artists",
+            R.id.navLibrary to "library",
+        ).forEach { (id, value) ->
+            val tab = findViewById<TextView>(id)
+            tab.isSelected = mode == value
+            tab.setTextColor(if (mode == value) Color.parseColor("#F4F1EA") else Color.parseColor("#B0B0B0"))
+        }
     }
 
     private fun rebuild() {
@@ -231,25 +238,26 @@ class MainActivity : Activity() {
         when (mode) {
             "albums" -> group(filtered, byAlbum = true)
             "artists" -> group(filtered, byAlbum = false)
-            else -> filtered.forEach {
-                rows.add(LibraryRow(it, it.title, it.artist, it.durationMs))
-            }
-        }
-        listLabel.text = when (mode) {
-            "albums" -> "АЛЬБОМЫ"
-            "artists" -> "ИСПОЛНИТЕЛИ"
-            else -> "ВСЕ ТРЕКИ"
+            else -> filtered.forEach { rows.add(LibraryRow(it, it.title, it.artist, it.durationMs)) }
         }
         adapter.notifyDataSetChanged()
-        count.text = if (tracks.isEmpty()) "Локальная коллекция" else "${tracks.size} треков · локально"
-        recentSection.visibility = if (tracks.isEmpty()) View.GONE else View.VISIBLE
-        renderRecent()
+        title.text = when (mode) {
+            "albums" -> "Альбомы"
+            "artists" -> "Артисты"
+            "library" -> "Медиатека"
+            else -> "Треки"
+        }
+        updateNav()
         val hasRows = rows.isNotEmpty()
         list.visibility = if (hasRows) View.VISIBLE else View.GONE
         empty.visibility = if (hasRows) View.GONE else View.VISIBLE
         if (!hasRows) {
-            emptyTitle.text = if (tracks.isEmpty()) "Здесь будет твоя музыка" else "Ничего не найдено"
-            emptySubtitle.text = if (tracks.isEmpty()) "MP3 · FLAC · WAV · OGG" else "Попробуй другой запрос"
+            emptyTitle.text = if (tracks.isEmpty()) "Пока нет треков" else "Ничего не найдено"
+            emptySubtitle.text = if (tracks.isEmpty()) {
+                "Добавь MP3, FLAC или WAV — они останутся на устройстве"
+            } else {
+                "Попробуй другой запрос"
+            }
         }
     }
 
@@ -264,55 +272,10 @@ class MainActivity : Activity() {
                 LibraryRow(
                     track = items.first(),
                     title = label,
-                    subtitle = if (byAlbum) {
-                        "${items.first().artist} · ${items.size} треков"
-                    } else {
-                        "${items.size} треков"
-                    },
+                    subtitle = if (byAlbum) "${items.first().artist} · ${items.size} треков" else "${items.size} треков",
                     durationMs = items.sumOf { it.durationMs },
                 )
             )
-        }
-    }
-
-    private fun renderRecent() {
-        recentRow.removeAllViews()
-        if (tracks.isEmpty()) return
-        tracks.takeLast(6).reversed().forEach { track ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(dp(148), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    marginEnd = dp(12)
-                }
-                setOnClickListener { playTrack(track, true) }
-            }
-            val art = ImageView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(148), dp(148))
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                background = rounded(Color.parseColor("#111111"), 16f)
-                clipToOutline = true
-                setImageBitmap(LibraryStore.artwork(this@MainActivity, track) ?: LibraryStore.placeholder(track))
-            }
-            val title = TextView(this).apply {
-                text = track.title
-                setTextColor(Color.parseColor("#F4F1EA"))
-                textSize = 13f
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, dp(9), 0, 0)
-                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            }
-            val artist = TextView(this).apply {
-                text = track.artist
-                setTextColor(Color.parseColor("#8C8C8C"))
-                textSize = 11f
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-            }
-            card.addView(art)
-            card.addView(title)
-            card.addView(artist)
-            recentRow.addView(card)
         }
     }
 
@@ -320,6 +283,7 @@ class MainActivity : Activity() {
         val show = searchBar.visibility != View.VISIBLE
         searchBar.visibility = if (show) View.VISIBLE else View.GONE
         if (show) {
+            title.text = "Поиск"
             searchBar.requestFocus()
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showSoftInput(searchBar, InputMethodManager.SHOW_IMPLICIT)
@@ -327,6 +291,7 @@ class MainActivity : Activity() {
             searchBar.setText("")
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(searchBar.windowToken, 0)
+            rebuild()
         }
     }
 
@@ -387,7 +352,7 @@ class MainActivity : Activity() {
         playerArt.background = rounded(Color.parseColor("#141414"), 22f)
         playerArt.clipToOutline = true
         applyAmbient(overlay, art, 0.58f)
-        applyAmbient(findViewById(R.id.root), art, 0.88f)
+        applyAmbient(findViewById(R.id.root), art, 0.90f)
         playerSeek.max = duration.coerceAtLeast(1)
         playerDuration.text = formatTime(duration.toLong())
         playerPlay.text = "❚❚"
@@ -431,12 +396,14 @@ class MainActivity : Activity() {
         overlay.visibility = View.VISIBLE
         mini.visibility = View.GONE
         navBar.visibility = View.GONE
+        findViewById<View>(R.id.searchFab).visibility = View.GONE
         player?.let { if (prepared) bindPlayer(tracks[currentIndex], it.duration) }
     }
 
     private fun closePlayer() {
         overlay.visibility = View.GONE
         navBar.visibility = View.VISIBLE
+        findViewById<View>(R.id.searchFab).visibility = View.VISIBLE
         if (player != null) mini.visibility = View.VISIBLE
     }
 

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
@@ -13,41 +13,52 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="72dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="14dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="10dp">
 
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="LUMEN"
-                android:textColor="#FFF4F1EA"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.24" />
-
-            <TextView
-                android:id="@+id/searchToggle"
+                android:id="@+id/menuButton"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:gravity="center"
-                android:text="⌕"
+                android:text="≡"
+                android:textColor="#FFF4F1EA"
+                android:textSize="26sp"
+                android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+            <TextView
+                android:id="@+id/screenTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Треки"
+                android:textColor="#FFF4F1EA"
+                android:textSize="19sp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.02" />
+
+            <TextView
+                android:id="@+id/importButton"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="+"
                 android:textColor="#FFF4F1EA"
                 android:textSize="24sp"
                 android:background="?android:attr/selectableItemBackgroundBorderless" />
 
             <TextView
-                android:id="@+id/importButton"
-                android:layout_width="44dp"
+                android:id="@+id/settingsButton"
+                android:layout_width="40dp"
                 android:layout_height="44dp"
                 android:gravity="center"
-                android:text="+"
-                android:textColor="#FFF4F1EA"
-                android:textSize="26sp"
+                android:text="⚙"
+                android:textColor="#FF8C8C8C"
+                android:textSize="20sp"
                 android:background="?android:attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
 
@@ -55,9 +66,9 @@
             android:id="@+id/searchBar"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
+            android:layout_marginBottom="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:background="@drawable/bg_card"
@@ -80,7 +91,8 @@
                 android:layout_height="match_parent"
                 android:divider="@null"
                 android:dividerHeight="0dp"
-                android:paddingBottom="164dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="150dp"
                 android:clipToPadding="false"
                 android:scrollbars="none" />
 
@@ -94,42 +106,32 @@
                 android:paddingEnd="32dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="LUMEN"
-                    android:textColor="#12FFFFFF"
-                    android:textSize="64sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.18" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:id="@+id/emptyTitle"
-                    android:text="Здесь будет твоя музыка"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Пока нет треков"
                     android:textColor="#FFF4F1EA"
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:fontFamily="sans-serif-medium" />
 
                 <TextView
+                    android:id="@+id/emptySubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:id="@+id/emptySubtitle"
-                    android:text="MP3 · FLAC · WAV · OGG"
+                    android:text="Добавь MP3, FLAC или WAV — они останутся на устройстве"
                     android:textColor="#FF8C8C8C"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.08" />
+                    android:textSize="13sp"
+                    android:gravity="center" />
 
                 <TextView
                     android:id="@+id/emptyImport"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="26dp"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="22dp"
                     android:gravity="center"
-                    android:paddingStart="26dp"
-                    android:paddingEnd="26dp"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
                     android:text="Добавить треки"
                     android:textColor="#FF050505"
                     android:textSize="13sp"
@@ -142,23 +144,23 @@
     <LinearLayout
         android:id="@+id/miniPlayer"
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="72dp"
         android:layout_gravity="bottom"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="82dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="88dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="10dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="9dp"
+        android:paddingEnd="7dp"
         android:background="@drawable/bg_mini"
         android:elevation="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/miniArt"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
             android:scaleType="centerCrop"
             android:background="#FF1A1A1A"
             android:contentDescription="Обложка" />
@@ -188,25 +190,107 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textColor="#FF8C8C8C"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/miniPlay"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:gravity="center"
             android:text="❚❚"
             android:textColor="#FF050505"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:background="@drawable/bg_pill" />
     </LinearLayout>
 
-    <include
-        layout="@layout/nav_bar"
+    <LinearLayout
+        android:id="@+id/navBar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_gravity="bottom" />
+        android:layout_height="72dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="82dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@drawable/bg_nav"
+        android:elevation="14dp">
+
+        <TextView
+            android:id="@+id/navSongs"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawableTop="@drawable/ic_nav_songs"
+            android:drawablePadding="2dp"
+            android:paddingTop="7dp"
+            android:background="@drawable/bg_nav_item"
+            android:text="Треки"
+            android:textColor="#FFF4F1EA"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/navAlbums"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawableTop="@drawable/ic_nav_albums"
+            android:drawablePadding="2dp"
+            android:paddingTop="7dp"
+            android:background="@drawable/bg_nav_item"
+            android:text="Альбомы"
+            android:textColor="#FF7A7A7A"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/navArtists"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawableTop="@drawable/ic_nav_artists"
+            android:drawablePadding="2dp"
+            android:paddingTop="7dp"
+            android:background="@drawable/bg_nav_item"
+            android:text="Артисты"
+            android:textColor="#FF7A7A7A"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/navLibrary"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawableTop="@drawable/ic_nav_library"
+            android:drawablePadding="2dp"
+            android:paddingTop="7dp"
+            android:background="@drawable/bg_nav_item"
+            android:text="Медиатека"
+            android:textColor="#FF7A7A7A"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/searchFab"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="16dp"
+        android:padding="16dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_search"
+        android:background="@drawable/bg_nav"
+        android:contentDescription="Поиск"
+        android:elevation="14dp" />
 
     <FrameLayout
         android:id="@+id/playerOverlay"
