@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -91,6 +93,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +102,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowScope
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.Dispatchers
@@ -109,6 +113,8 @@ import org.jetbrains.skia.Image as SkiaImage
 import java.awt.Dimension
 import java.awt.FileDialog
 import java.awt.Frame
+import java.awt.event.WindowEvent
+import javax.swing.JFrame
 import java.io.File
 import javax.swing.JFileChooser
 import kotlin.math.roundToInt
@@ -156,10 +162,17 @@ fun main() = application {
         title = "Lumen 1.7.0",
         state = windowState,
         icon = windowIcon,
+        undecorated = true,
     ) {
         window.minimumSize = Dimension(980, 680)
+        window.background = java.awt.Color(5, 5, 5)
         MaterialTheme(colorScheme = LumenColors) {
-            App()
+            Column(Modifier.fillMaxSize().background(Ink)) {
+                TitleBar(window)
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    App()
+                }
+            }
         }
     }
 }
@@ -777,6 +790,65 @@ private fun TopBar(
         IconButton(onClick = onSettings) {
             Icon(Icons.Rounded.Settings, contentDescription = "Настройки", tint = Muted)
         }
+    }
+}
+
+@Composable
+private fun TitleBar(window: java.awt.Window) {
+    val frame = window as JFrame
+    val maximized = frame.extendedState and JFrame.MAXIMIZED_BOTH != 0
+    Row(
+        Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF050505))
+            .pointerInput(Unit) {
+                detectDragGestures { change, drag ->
+                    change.consume()
+                    frame.setLocation(frame.x + drag.x.toInt(), frame.y + drag.y.toInt())
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onDoubleTap = {
+                        frame.extendedState = if (maximized) JFrame.NORMAL else JFrame.MAXIMIZED_BOTH
+                    }
+                )
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(12.dp))
+        LumenMark(15.dp)
+        Spacer(Modifier.width(8.dp))
+        Text("Lumen 1.7.0", color = Color(0xFFB8B8B8), fontSize = 11.sp, letterSpacing = 0.4.sp)
+        Spacer(Modifier.weight(1f))
+        WindowButton("—") {
+            frame.extendedState = frame.extendedState or JFrame.ICONIFIED
+        }
+        WindowButton(if (maximized) "❐" else "□") {
+            frame.extendedState = if (maximized) JFrame.NORMAL else JFrame.MAXIMIZED_BOTH
+        }
+        WindowButton("✕", close = true) {
+            frame.dispatchEvent(WindowEvent(frame, WindowEvent.WINDOW_CLOSING))
+        }
+    }
+}
+
+@Composable
+private fun WindowButton(label: String, close: Boolean = false, onClick: () -> Unit) {
+    var hovered by remember { mutableStateOf(false) }
+    Box(
+        Modifier.size(width = 45.dp, height = 34.dp)
+            .background(if (hovered) (if (close) Color(0xFFB3261E) else Color(0xFF1C1C1C)) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        hovered = event.changes.any { it.position.x in 0f..size.width.toFloat() && it.position.y in 0f..size.height.toFloat() }
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = Color(0xFFB8B8B8), fontSize = 13.sp)
     }
 }
 

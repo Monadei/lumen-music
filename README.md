@@ -11,8 +11,8 @@
 | Файл | Что это | Размер | SHA-256 |
 | --- | --- | ---: | --- |
 | [Lumen-1.7.0.apk](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0.apk) | Lumen для Android 8.0+ | 34,7 МБ | `fb63bf79e593aa3c7cacf87ee4722ef7f456c7d33e9cf4e08fc4ab2e9317f457` |
-| [Lumen-1.7.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Setup.exe) | установщик Lumen для Windows 10/11 x64 | 80,3 МБ | `0686b96b5dbfc33d9baf6f13e4c1e3eb7ec3d5f84db2e37ce447d61873bdffad` |
-| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | portable-версия без установки | 93,3 МБ | `deb0a5d7f2907c322936b0ce635ded859de0edf57519640ab284b6a8b70a7828` |
+| [Lumen-1.7.0-Setup.exe](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Setup.exe) | установщик Lumen для Windows 10/11 x64 | 80,3 МБ | `69d64f7d5e4d7c339fa53d4d3332a00083939ff9213e0776929e83ce14dfeb32` |
+| [Lumen-1.7.0-Windows-portable.zip](https://github.com/Monadei/lumen-music/releases/download/v1.7.0/Lumen-1.7.0-Windows-portable.zip) | portable-версия без установки | 93,3 МБ | `3f5e2574136f8f1cb84b120691288d5337ae7d8dcc56fa5cf83dff1ea2113c47` |
 
 Иконка — фирменная Lumen-звезда. Имя приложения — **Lumen**, версия — **1.7.0**.
 
