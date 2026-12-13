@@ -396,7 +396,7 @@ private fun AppearanceSettings(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Жидкое стекло",
+                text = "Стеклянные панели",
                 style = MaterialTheme.typography.titleMedium,
                 color = LumenText
             )
