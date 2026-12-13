@@ -1532,7 +1532,7 @@ private fun NoLyricsState(
             color = LumenText
         )
         Text(
-            text = error ?: "Lumen сразу ищет текст в интернете: LRCLIB, Apple Music и lyrics.ovh. " +
+            text = error ?: "Lumen сразу ищет синхронизированный текст: LRCLIB, NetEase, Apple Music, lyrics.ovh. " +
                 "Если не нашлось, можно импортировать свой файл .lrc.",
             style = MaterialTheme.typography.bodyMedium,
             color = if (error != null) LumenCoral else LumenMuted,

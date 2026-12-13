@@ -456,7 +456,7 @@ private fun WaveSettings(
 @Composable
 private fun LyricsSettings() {
     Text(
-        text = "Lumen сразу идёт в интернет: синхронизированный текст LRCLIB, затем страница Apple Music и lyrics.ovh. Локальный .lrc используется только как запасной вариант.",
+        text = "Lumen сразу идёт в интернет: синхронизированный LRC из LRCLIB или NetEase Cloud Music, затем Apple Music и lyrics.ovh. Локальный .lrc используется только как запасной вариант.",
         style = MaterialTheme.typography.bodyMedium,
         color = LumenMuted
     )
