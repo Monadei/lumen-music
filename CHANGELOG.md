@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — Synced Karaoke — 2026-12-13
+## 1.1.0 — 2026-12-13
 
 - Добавлен NetEase Cloud Music как источник синхронизированного LRC.
 - Порядок поиска: LRCLIB → NetEase (LRC с таймингами) → Apple Music → lyrics.ovh.

@@ -31,7 +31,7 @@ Lumen — локальный Android-плеер: почти чёрный фон,
 
 ## Скачать
 
-Готовый APK — в разделе **Releases**: [Lumen 1.1.0 — Synced Karaoke](https://github.com/Monadei/lumen-music/releases/latest).
+Готовый APK — в разделе **Releases**: [Lumen 1.1.0](https://github.com/Monadei/lumen-music/releases/latest).
 
 ## Требования
 
