@@ -23,6 +23,7 @@ import javax.inject.Singleton
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -39,33 +40,61 @@ class LyricsRepository @Inject constructor(
             val cachedIsOnline = cached?.source in setOf("LRCLIB", "Apple Music", "lyrics.ovh")
             // Internet results are shown instantly from the cache. Local .lrc files
             // are only a fallback and never block going online first.
-            if (!forceRefresh && cachedIsOnline && cached != null) {
+            if (!forceRefresh && cachedIsOnline && cached != null &&
+                !cached.syncedLyrics.isNullOrBlank()
+            ) {
+                // Только синхронизированный интернет-кэш можно отдать сразу.
+                // Раньше сохранённый обычный текст не должен мешать найти караоке.
                 cached.toLyrics()?.let { return@withContext it }
             }
 
             // 1. LRCLIB: синхронизированный текст — приоритет.
-            // 2. Apple Music: страница трека с полным текстом.
-            // 3. lyrics.ovh: широкий текстовый резерв.
             val lrclib = fetchFromLrclib(track)
-            val apple = if (lrclib?.syncedLyrics.isNullOrBlank()) fetchFromAppleMusic(track) else null
-            val ovh = if (lrclib == null && apple == null) fetchFromLyricsOvh(track) else null
-            val remote = lrclib ?: apple ?: ovh
-
-            if (remote != null) {
+            // 2. NetEase Cloud Music: часто отдаёт LRC с таймингами даже там,
+            // где LRCLIB пуст. Это именно то, что нужно для караоке.
+            val netease = if (lrclib?.syncedLyrics.isNullOrBlank()) {
+                fetchFromNetease(track)
+            } else {
+                null
+            }
+            val synced = when {
+                !lrclib?.syncedLyrics.isNullOrBlank() -> lrclib
+                !netease?.syncedLyrics.isNullOrBlank() -> netease
+                else -> null
+            }
+            if (synced != null) {
                 val entity = LyricsEntity(
                     trackKey = track.key,
-                    syncedLyrics = remote.syncedLyrics,
-                    plainLyrics = remote.plainLyrics,
-                    source = remote.source,
+                    syncedLyrics = synced.syncedLyrics,
+                    plainLyrics = synced.plainLyrics,
+                    source = synced.source,
                     offsetMs = cached?.offsetMs ?: 0L
                 )
                 dao.upsertLyrics(entity)
                 entity.toLyrics()?.let { return@withContext it }
             }
 
-            // 4. Свой импортированный .lrc.
+            // 3. Apple Music: полный текст без таймингов.
+            val apple = fetchFromAppleMusic(track)
+            // 4. lyrics.ovh: последний текстовый резерв.
+            val ovh = if (apple == null) fetchFromLyricsOvh(track) else null
+            val plain = listOfNotNull(lrclib, netease, apple, ovh)
+                .firstOrNull { !it.plainLyrics.isNullOrBlank() }
+            if (plain != null) {
+                val entity = LyricsEntity(
+                    trackKey = track.key,
+                    syncedLyrics = null,
+                    plainLyrics = plain.plainLyrics,
+                    source = plain.source,
+                    offsetMs = cached?.offsetMs ?: 0L
+                )
+                dao.upsertLyrics(entity)
+                entity.toLyrics()?.let { return@withContext it }
+            }
+
+            // 5. Свой импортированный .lrc.
             val imported = runCatching { dao.getLyrics(track.key) }.getOrNull()
-            // 5. .lrc рядом с аудио — только если интернет не дал результата.
+            // 6. .lrc рядом с аудио — только если интернет не дал результата.
             val sidecar = findSidecarLrc(track)
             if (sidecar != null) {
                 val parsed = LrcParser.parse(sidecar)
@@ -230,6 +259,125 @@ class LyricsRepository @Inject constructor(
             .followRedirects(true)
             .build()
     }
+
+    private fun fetchFromNetease(track: Track): RemoteLyrics? {
+        val title = cleanTitle(track.title)
+        val artist = cleanArtist(track.artist)
+        val term = listOf(artist, title).filter { it.isNotBlank() }.joinToString(" ")
+        if (term.isBlank()) return null
+        val request = runCatching {
+            FormBody.Builder()
+                .add("s", term)
+                .add("type", "1")
+                .add("offset", "0")
+                .add("limit", "8")
+                .add("total", "true")
+                .add("csrf_token", "")
+                .build()
+        }.getOrNull() ?: return null
+        val search = runCatching {
+            httpClient.newCall(
+                okhttp3.Request.Builder()
+                    .url("https://music.163.com/api/search/get")
+                    .header("User-Agent", NETEASE_UA)
+                    .header("Referer", "https://music.163.com/")
+                    .post(request)
+                    .build()
+            ).execute().use { response ->
+                if (!response.isSuccessful) return null
+                response.body?.string()
+            }
+        }.getOrNull() ?: return null
+
+        val songs = runCatching {
+            JSONObject(search).optJSONObject("result")?.optJSONArray("songs")
+        }.getOrNull() ?: return null
+        data class NeteaseCandidate(
+            val id: Long,
+            val name: String,
+            val artist: String,
+            val durationMs: Long,
+            val score: Double
+        )
+        val wantedTitle = normalize(title)
+        val wantedArtist = normalize(artist)
+        val candidates = buildList {
+            for (index in 0 until songs.length()) {
+                val item = songs.optJSONObject(index) ?: continue
+                val name = item.optString("name").trim()
+                val artists = item.optJSONArray("artists")
+                val itemArtist = if (artists != null && artists.length() > 0) {
+                    artists.optJSONObject(0)?.optString("name").orEmpty().trim()
+                } else ""
+                val duration = item.optLong("duration", 0L)
+                if (name.isBlank()) continue
+                var score = 0.0
+                val normalizedName = normalize(name)
+                if (normalizedName == wantedTitle) score += 6.0
+                else if (normalizedName.contains(wantedTitle) || wantedTitle.contains(normalizedName)) score += 3.0
+                if (wantedArtist.isNotBlank()) {
+                    val normalizedArtist = normalize(itemArtist)
+                    if (normalizedArtist == wantedArtist) score += 5.0
+                    else if (normalizedArtist.contains(wantedArtist) || wantedArtist.contains(normalizedArtist)) {
+                        score += 2.0
+                    }
+                }
+                if (track.durationMs > 0 && duration > 0) {
+                    val diff = abs(duration - track.durationMs)
+                    if (diff < 2_000) score += 3.0
+                    else if (diff < 8_000) score += 1.5
+                    else if (diff > 45_000) score -= 2.0
+                }
+                if (score >= 3.0 && !name.contains("instrumental", ignoreCase = true)) {
+                    add(NeteaseCandidate(item.optLong("id"), name, itemArtist, duration, score))
+                }
+            }
+        }.sortedByDescending { it.score }.take(3)
+
+        for (candidate in candidates) {
+            val lyricBody = runCatching {
+                httpClient.newCall(
+                    okhttp3.Request.Builder()
+                        .url("https://music.163.com/api/song/lyric?id=${candidate.id}&lv=1&kv=1&tv=-1")
+                        .header("User-Agent", NETEASE_UA)
+                        .header("Referer", "https://music.163.com/")
+                        .get()
+                        .build()
+                ).execute().use { response ->
+                    if (!response.isSuccessful) return null
+                    response.body?.string()
+                }
+            }.getOrNull() ?: continue
+            val raw = runCatching {
+                JSONObject(lyricBody).optJSONObject("lrc")?.optString("lyric").orEmpty()
+            }.getOrNull().orEmpty()
+            val cleaned = cleanNeteaseLrc(raw)
+            if (cleaned.isBlank()) continue
+            val parsed = LrcParser.parse(cleaned)
+            if (parsed.lines.size < 3) continue
+            return RemoteLyrics(
+                syncedLyrics = cleaned,
+                plainLyrics = null,
+                source = "NetEase Music"
+            )
+        }
+        return null
+    }
+
+    private fun cleanNeteaseLrc(raw: String): String {
+        val credit = Regex("""^(作词|作曲|制作人|编曲|混音|录音|母带|词|曲)\s*[:：].*$""", RegexOption.IGNORE_CASE)
+        return raw.replace("\r\n", "\n")
+            .lineSequence()
+            .filterNot { line ->
+                val text = line.substringAfter(']', "").trim()
+                credit.matches(text)
+            }
+            .joinToString("\n")
+            .trim()
+    }
+
+    private val NETEASE_UA =
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 
     private val appleLyricsRegex = Regex(
         """"lyrics"\s*:\s*\{[^{}]*?"text"\s*:\s*"((?:[^"\\]|\\.)*)"""",
