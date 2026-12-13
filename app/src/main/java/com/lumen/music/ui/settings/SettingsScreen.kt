@@ -418,7 +418,7 @@ private fun AppearanceSettings(
         )
     }
     Text(
-        text = "Внешний вид: динамические пастельные цвета обложек, большие скругления и плавающий док в стиле Musicli.",
+        text = "Внешний вид: динамические пастельные цвета обложек, большие скругления и плавающий док.",
         style = MaterialTheme.typography.bodySmall,
         color = LumenSubtleColor(),
         modifier = Modifier.padding(top = 10.dp)
@@ -497,7 +497,7 @@ private fun AboutSettings() {
         }
     }
     Text(
-        text = "Kotlin, Compose, Media3. Сделано для себя. Вдохновлено Musicli.",
+        text = "Kotlin, Compose, Media3. Сделано для себя.",
         style = MaterialTheme.typography.bodySmall,
         color = LumenMuted,
         modifier = Modifier.padding(top = 10.dp)

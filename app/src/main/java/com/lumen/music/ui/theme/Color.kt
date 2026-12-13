@@ -2,7 +2,7 @@ package com.lumen.music.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Musicli-inspired expressive palette: near-black canvas, warm cream type,
+// Expressive palette: near-black canvas, warm cream type,
 // and dynamic pastel accents taken from the current cover art.
 val LumenInk = Color(0xFF0B0B0B)
 val LumenInkSoft = Color(0xFF000000)

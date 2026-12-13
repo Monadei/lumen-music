@@ -12,7 +12,7 @@ import com.lumen.music.ui.theme.toPastel
 import kotlin.math.abs
 
 /**
- * Musicli-style expressive palette: deep tinted canvas + soft pastel controls.
+ * Expressive palette: deep tinted canvas + soft pastel controls.
  */
 data class ExpressivePalette(
     val backgroundTop: Color = Color(0xFF3A2626),
