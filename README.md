@@ -31,7 +31,7 @@ Lumen — локальный Android-плеер в визуальном стил
 
 ## Скачать
 
-Готовый APK — в разделе **Releases** на GitHub. Последняя версия: **1.0.0 — Musicli Liquid Glass**.
+Готовый APK — в разделе **Releases**: [Lumen 1.0.0 — Musicli Liquid Glass](https://github.com/Monadei/lumen-music/releases/latest).
 
 ## Требования
 
@@ -108,10 +108,6 @@ app/src/main/java/com/lumen/music/
 Покрыты:
 - парсинг LRC (несколько меток времени, доли секунды, offset, обычный текст, отрицательное время);
 - фильтрация и ранжирование волны, режимы «знакомое/новое», разнообразие по артистам.
-
-## CI
-
-Workflow лежит в `.github/workflows/android.yml`. Он собирает debug APK и запускает unit-тесты на каждый push/pull request. Ключи в CI не нужны.
 
 ## Приватность
 
