@@ -1,0 +1,2 @@
+sdk.dir=/path/to/Android/Sdk
+# Lumen works completely offline for music. Only lyrics use LRCLIB (no key).

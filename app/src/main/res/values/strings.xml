@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Lumen</string>
+    <string name="notification_channel_name">Воспроизведение</string>
+</resources>
